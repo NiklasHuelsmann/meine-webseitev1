@@ -1,0 +1,2205 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RadioHub 2027 · laut.fm</title>
+<style>
+:root{
+  --bg:#080b12;--panel:#111722;--panel2:#0c121b;--line:#293446;
+  --text:#f4f7fb;--muted:#9aa6b8;--accent:#7c5cff;--good:#37d67a;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:radial-gradient(circle at top,#18213a 0,#080b12 48%);
+  color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif
+}
+.wrap{max-width:1180px;margin:auto;padding:28px 18px 55px}
+header{position:relative;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}
+.brand{font-size:26px;font-weight:850;letter-spacing:-.5px}.brand span{color:var(--accent)}
+.search{display:flex;gap:10px;max-width:610px;width:100%}
+.search input{
+  flex:1;background:#0d131d;border:1px solid var(--line);border-radius:14px;
+  padding:13px 15px;color:var(--text);outline:none
+}
+.search input:focus{border-color:var(--accent)}
+button{
+  border:0;border-radius:13px;padding:12px 17px;font-weight:750;cursor:pointer;
+  background:var(--accent);color:#fff
+}
+button.secondary{background:#202938;border:1px solid var(--line)}
+button:disabled{opacity:.55;cursor:wait}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:18px;align-items:start}
+.card{
+  background:linear-gradient(180deg,rgba(23,30,43,.97),rgba(14,19,28,.97));
+  border:1px solid var(--line);border-radius:22px;padding:20px
+}
+.hero{display:flex;gap:20px;align-items:center}
+.logo{
+  width:112px;height:112px;border-radius:20px;object-fit:cover;
+  background:#202938;border:1px solid var(--line)
+}
+h1{font-size:30px;line-height:1.05;margin:0 0 5px}
+.claim{font-size:18px;font-weight:750}.muted{color:var(--muted)}
+.desc{margin:14px 0 0;color:#cbd3df}
+.badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.badge{font-size:12px;padding:5px 9px;border-radius:999px;background:#202938;color:#cbd3df}
+.live{color:var(--good);font-weight:850;margin-bottom:2px}
+
+/* Custom laut.fm-style player: NO native audio bar */
+.player{
+  margin-top:20px;padding:17px;border-radius:18px;background:var(--panel2);
+  border:1px solid var(--line)
+}
+.player-main{display:flex;align-items:center;gap:14px}
+.play{
+  flex:0 0 58px;width:58px;height:58px;min-width:58px;border-radius:50%;padding:0;
+  font-size:21px;display:grid;place-items:center;
+  background:var(--good);color:#07120b;border:0;
+  box-shadow:0 0 0 3px rgba(55,214,122,.12),0 8px 24px rgba(0,0,0,.28);
+  position:relative;z-index:2
+}
+.play:hover{filter:brightness(1.08);transform:scale(1.03)}
+.play:active{transform:scale(.98)}
+.play:focus-visible{outline:3px solid rgba(255,255,255,.9);outline-offset:3px}
+.player-info{min-width:0;flex:1}
+.player-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.player-title{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-artist{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.player-actions a{
+  display:inline-flex;align-items:center;padding:8px 11px;border-radius:10px;
+  background:#202938;border:1px solid var(--line);font-size:12px;
+  color:#d8cfff;font-weight:750;text-decoration:none
+}
+.player-actions a:hover{
+  color:#fff;background:#2a3447;border-color:#7c5cff;
+  text-decoration:none
+}
+.player-note{font-size:11px;color:var(--muted);margin-top:9px}
+
+/* Current track */
+.now-card{margin-top:18px}
+.section-title{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:0 0 12px;font-size:18px;font-weight:800
+}
+.now-track{
+  display:flex;align-items:center;gap:15px;padding:15px;border-radius:16px;
+  background:#0d131d;border:1px solid var(--line)
+}
+.now-icon{
+  width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
+  background:#202938;font-size:22px;flex:0 0 52px
+}
+.now-main{min-width:0}.now-main strong{display:block;font-size:19px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now-main span{display:block;color:var(--muted);font-size:15px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now-time{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.now-art{width:64px;height:64px;border-radius:14px;object-fit:cover;background:#202938;border:1px solid var(--line);flex:0 0 64px}
+.now-art.is-placeholder{object-fit:contain;padding:10px}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:#0d131d;border:1px solid var(--line);border-radius:15px;padding:13px}
+.stat b{font-size:23px}.stat span{display:block;color:var(--muted);font-size:12px}
+.updated{font-size:11px;color:var(--muted);margin-top:8px}
+
+/* Previous songs — tabellarischer WDA-2-Look, aber im RadioHub-Design */
+.history{margin-top:18px}
+.history-table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#0d131d;scrollbar-width:thin}
+.history-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.history-table thead th{position:sticky;top:0;z-index:2;padding:11px 13px;text-align:left;background:#080c12;color:#cbd3df;font-size:12px;font-weight:800;border-bottom:1px solid var(--line);box-shadow:0 1px 0 var(--line)}
+.history-table thead th:first-child{width:20%}
+.history-table thead th:nth-child(2){width:45%}
+.history-table thead th:nth-child(3){width:35%}
+.history-table tbody tr{border-bottom:1px solid #222b38}
+.history-table tbody tr:last-child{border-bottom:0}
+.history-table tbody tr:nth-child(even){background:#111824}
+.history-table td{padding:13px 14px;vertical-align:middle}
+.history-date{color:#cbd3df;font-size:12px;line-height:1.25;white-space:nowrap}
+.history-date strong{display:block;color:#eef2f7;font-size:13px;font-weight:800;letter-spacing:.1px}
+.history-date span{display:block;color:#cbd3df;font-size:12px;font-weight:700;margin-top:3px}
+.history-title,.history-artist{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:normal}
+.history-title{font-weight:750;color:#eef2f7}
+.history-artist{color:#b8c2d0}
+.empty{padding:18px;color:var(--muted);text-align:center;border:1px dashed var(--line);border-radius:14px}
+@media(max-width:560px){
+  .history-table thead th{padding:9px 9px;font-size:11px}
+  .history-table td{padding:10px 9px}
+  .history-table thead th:first-child{width:27%}
+  .history-table thead th:nth-child(2){width:43%}
+  .history-table thead th:nth-child(3){width:30%}
+  .history-date{font-size:11px}
+  .history-date strong{font-size:12px}
+  .history-title,.history-artist{font-size:12px;line-height:1.3}
+}
+
+/* Search – Eingabe oben, Ergebnisse unten als eigene Senderliste. */
+.search-area{width:min(760px,100%);margin-left:auto;position:relative;z-index:80}
+.search{max-width:none;width:100%;position:relative}
+.search input{min-width:0}
+.search-results{display:none;position:absolute;z-index:1000;top:calc(100% + 8px);left:0;right:0;margin:0;border:1px solid var(--line);border-radius:16px;background:#0d131d;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.35) transparent;box-shadow:0 20px 48px rgba(0,0,0,.42);max-height:min(68vh,520px)}
+.search-results.show{display:block}
+.search-results-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;background:#111925;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.search-table-wrap{overflow-x:auto}
+.search-table{width:100%;border-collapse:collapse;min-width:560px}
+.search-table th{position:sticky;top:37px;z-index:2;padding:9px 12px;text-align:left;background:#080c12;color:#aeb9c8;font-size:11px;font-weight:800;white-space:nowrap}
+.search-table td{padding:9px 12px;border-top:1px solid #202a38;vertical-align:middle}
+.search-table tbody tr:hover{background:#131c29}
+.search-logo{width:42px;height:42px;border-radius:10px;object-fit:cover;background:#202938;border:1px solid var(--line);display:block}
+.search-name{font-weight:800;white-space:nowrap}
+.search-meta{display:block;color:var(--muted);font-size:11px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:270px}
+.search-claim{color:#cbd3df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.search-play{padding:7px 11px;border-radius:9px;font-size:12px;white-space:nowrap}
+.search-empty{padding:15px;color:var(--muted);text-align:center;font-size:13px}
+.search-help{font-size:11px;color:var(--muted);margin-top:7px}
+@media(max-width:850px){
+  .search-area{width:100%;margin-left:0}
+}
+@media(max-width:560px){
+  .search-results{border-radius:13px;max-height:62vh}
+  .search-table{min-width:0}
+  .search-table th:nth-child(3),.search-table td:nth-child(3){display:none}
+  .search-table th,.search-table td{padding:8px}
+  .search-logo{width:38px;height:38px}
+  .search-meta{max-width:150px}
+}
+
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
+@media(max-width:850px){
+  .wrap{padding:20px 14px 40px}
+  header{align-items:stretch;flex-direction:column}
+  .grid{grid-template-columns:1fr}
+  .hero{align-items:flex-start}
+  .logo{width:88px;height:88px}
+  h1{font-size:25px}
+  .player-main{align-items:center}
+}
+@media(max-width:560px){
+  .traffic-map iframe{height:300px}
+  .traffic-note{align-items:flex-start;flex-direction:column}
+  .card{padding:15px;border-radius:18px}
+  .hero{gap:13px}
+  .logo{width:76px;height:76px;border-radius:16px}
+  h1{font-size:22px}
+  .claim{font-size:16px}
+  .desc{font-size:14px}
+  .play{width:50px;height:50px;flex-basis:50px}
+  .player-title{font-size:16px}
+  .now-track{gap:10px;padding:12px}
+  .now-icon{width:44px;height:44px;flex-basis:44px}
+  .now-main strong{font-size:16px}
+  .now-time{display:block;font-size:11px;flex:0 0 auto}
+  .now-art{width:52px;height:52px;flex-basis:52px}
+  .stats{grid-template-columns:1fr 1fr}
+  .search{max-width:none}
+  .search button{padding-inline:14px}
+}
+/* Live traffic */
+.traffic-card{margin-top:14px}
+.traffic-card{min-width:0}
+.traffic-card .traffic-head h2{white-space:nowrap}
+
+.traffic-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.traffic-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.traffic-filters{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 10px}
+.traffic-filter{border:1px solid var(--line);background:#111925;color:var(--muted);border-radius:999px;padding:6px 10px;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.traffic-filter:hover{color:#fff;border-color:#5c6b7e}
+.traffic-filter.active{color:#fff;background:rgba(80,140,255,.13);border-color:rgba(120,170,255,.38)}
+.traffic-count{font-size:11px;color:var(--muted);margin-left:auto}
+.read-btn{appearance:none;border:1px solid rgba(80,200,120,.30);background:rgba(80,200,120,.10);color:#9af2b7;border-radius:10px;padding:8px 11px;font:700 12px/1.1 inherit;cursor:pointer;white-space:nowrap}
+.read-btn:hover{background:rgba(80,200,120,.16);border-color:rgba(80,200,120,.45)}
+.read-btn.active{background:rgba(255,90,90,.12);border-color:rgba(255,100,100,.35);color:#ffb0b0}
+@media(max-width:560px){
+  .traffic-head{align-items:flex-start;flex-direction:column}
+  .traffic-head-actions{width:100%;justify-content:flex-start}
+}
+.traffic-head h2{margin:0;font-size:18px}
+.traffic-live{font-size:11px;color:#8de6ad;background:rgba(54,201,112,.10);border:1px solid rgba(54,201,112,.22);padding:6px 9px;border-radius:999px;white-space:nowrap}
+.traffic-map{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#0d131d}
+.traffic-map iframe{display:block;width:100%;height:360px;border:0}
+.traffic-note{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;color:var(--muted);font-size:12px}
+.traffic-link{color:#cfe1ff;text-decoration:none}
+.traffic-link:hover{text-decoration:underline}
+
+/* Traffic list */
+.traffic-table-wrap{height:390px;max-height:390px;overflow-y:auto;overflow-x:hidden;border:1px solid var(--line);border-radius:16px;background:#0d131d;scrollbar-width:thin}
+.traffic-table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:0}
+.traffic-table th,.traffic-table td{padding:11px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere;word-break:normal}
+.traffic-table th{position:sticky;top:0;z-index:2;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:#0b1119;box-shadow:0 1px 0 var(--line)}
+.traffic-table td{font-size:12px}
+.traffic-table th:nth-child(1),.traffic-table td:nth-child(1){width:12%}
+.traffic-table th:nth-child(2),.traffic-table td:nth-child(2){width:19%}
+.traffic-table th:nth-child(3),.traffic-table td:nth-child(3){width:27%}
+.traffic-table th:nth-child(4),.traffic-table td:nth-child(4){width:42%}
+.traffic-table tr:last-child td{border-bottom:0}
+.traffic-road{font-weight:800;white-space:nowrap}
+.traffic-type{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.06)}
+.traffic-type.warn{color:#ffd38a;background:rgba(255,170,60,.10)}
+.traffic-type.block{color:#ff9c9c;background:rgba(255,70,70,.10)}
+.traffic-type.info{color:#b9d7ff;background:rgba(80,140,255,.10)}
+.traffic-ok{display:inline-block;padding:4px 8px;border-radius:999px;background:rgba(80,200,120,.12);color:#8df0ad;border:1px solid rgba(80,200,120,.22)}
+.traffic-empty{padding:16px;color:var(--muted);font-size:13px}
+.traffic-status-row td{opacity:.78}
+.traffic-status-row .traffic-road{opacity:1}
+.traffic-type.jam{background:rgba(245,158,11,.12);color:#f59e0b}
+.traffic-source{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:10px;color:var(--muted);font-size:12px}
+@media(max-width:560px){
+  .traffic-table-wrap{height:320px;max-height:320px}
+  .traffic-source{align-items:flex-start;flex-direction:column}
+  .traffic-table th,.traffic-table td{padding:9px 7px;font-size:11px}
+  .traffic-table th{font-size:9px}
+  .traffic-type,.traffic-ok{font-size:10px;padding:3px 6px}
+}
+
+.traffic-subtitle{font-size:11px;color:var(--muted);margin-top:3px}
+.traffic-region-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 9px}
+.traffic-region{border:1px solid var(--line);background:#111925;color:#cbd3df;border-radius:9px;padding:7px 11px;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.traffic-region:hover{border-color:#65758a;color:#fff}
+.traffic-region.active{background:#eef2f7;color:#0c1119;border-color:#eef2f7}
+.traffic-location-title{font-weight:800;line-height:1.25}
+.traffic-location-detail{display:block;color:var(--muted);font-size:11px;line-height:1.35;margin-top:3px}
+.traffic-message-detail{display:block;margin-top:4px;line-height:1.4}
+.traffic-ok-row td{background:rgba(55,214,122,.035)}
+.traffic-type.ok{color:#8df0ad;background:rgba(55,214,122,.10);border:1px solid rgba(55,214,122,.18)}
+@media(max-width:560px){
+  .traffic-region-tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;scrollbar-width:thin}
+  .traffic-region{flex:0 0 auto}
+}
+
+/* V70: Player- und Komfortstatus */
+.player-status{
+  display:flex;align-items:center;gap:7px;margin-top:10px;
+  color:var(--muted);font-size:11px;min-height:17px
+}
+.status-dot{
+  width:7px;height:7px;border-radius:50%;background:#667386;display:inline-block;
+  flex:0 0 7px
+}
+.player-status.connecting .status-dot{background:#f2b84b;box-shadow:0 0 0 4px rgba(242,184,75,.10)}
+.player-status.playing{color:#9af2b7}
+.player-status.playing .status-dot{background:var(--good);box-shadow:0 0 0 4px rgba(55,214,122,.10)}
+.player-status.error{color:#ffb0b0}
+.player-status.error .status-dot{background:#ff6b7d;box-shadow:0 0 0 4px rgba(255,107,125,.10)}
+.extra-btn[aria-pressed="true"]{border-color:rgba(124,92,255,.65);background:rgba(124,92,255,.12)}
+body.compact-mode .traffic-table-wrap{height:300px;max-height:300px}
+body.compact-mode aside .history-table-wrap{max-height:270px}
+body.compact-mode .extras-card{padding-top:14px;padding-bottom:14px}
+body.compact-mode .desc{margin-top:8px}
+body.compact-mode .now-card{margin-top:12px}
+body.compact-mode .player{margin-top:12px;padding:13px}
+@media(max-width:560px){
+  .player-status{font-size:10px}
+  body.compact-mode .traffic-table-wrap{height:250px;max-height:250px}
+  body.compact-mode aside .history-table-wrap{max-height:250px}
+}
+
+/* V48 extras */
+.volume-control{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.volume-control input{width:110px}
+.icon-btn,.extra-btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:9px 12px;cursor:pointer}
+.extras-card{margin-top:18px}
+.extras-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.extra-btn{font-weight:650}
+.extras-status{margin-top:10px;color:var(--muted);font-size:13px}.favorites-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.favorite-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:7px 10px;cursor:pointer}.favorite-chip:hover{border-color:#7c5cff}.favorite-chip small{color:var(--muted)}.favorites-empty{color:var(--muted);font-size:13px;margin-top:10px}.auto-mode .player{outline:1px solid rgba(55,214,122,.35);outline-offset:2px}
+@media(max-width:560px){.extras-grid{grid-template-columns:1fr}.volume-control input{width:90px}}
+
+.search-loading{opacity:.98}
+.search-table .search-play{white-space:nowrap}
+@media (max-width:560px){
+  .search-table th:nth-child(3),.search-table td:nth-child(3){display:none}
+  .search-table th:first-child,.search-table td:first-child{width:52px}
+}
+
+.traffic-read-bottom{display:flex;justify-content:flex-start;margin-top:10px}
+@media(max-width:560px){.traffic-read-bottom{justify-content:stretch}.traffic-read-bottom .read-btn{width:100%}}
+
+/* V58: History lives in the right column below traffic and stays compact. */
+aside .history{margin-top:14px}
+aside .history-table-wrap{max-height:390px;overflow:auto}
+aside .history-table{min-width:0}
+@media(max-width:850px){
+  aside .history-table-wrap{max-height:360px}
+}
+@media(max-width:560px){
+  aside .history-table-wrap{max-height:340px}
+}
+
+/* V59: Automatic laut.fm live/on-air state */
+.live.on-air{color:#ff4d67;animation:onairpulse 1.8s ease-in-out infinite}
+#stationStatus{color:#9af2b7} #stationStatus.status-offline{color:#ff9c9c} #stationStatus.status-unknown{color:#ffd38a}
+.live.on-air::before{filter:drop-shadow(0 0 5px rgba(255,77,103,.55))}
+@keyframes onairpulse{0%,100%{opacity:1}50%{opacity:.58}}
+.player-label.on-air-label{color:#ff4d67}
+
+/* RADIOHUB 2027 — rein visuelles Update; vorhandene Funktionen/IDs bleiben erhalten */
+:root{
+  color-scheme:dark;
+  --bg:#070b14;--panel:#101827;--panel2:#0b1320;--line:rgba(148,163,184,.18);
+  --text:#f4f7ff;--muted:#9aa9bf;--accent:#8b7bff;--good:#48e39a;
+  --glow:rgba(123,105,255,.22);
+}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(900px 520px at 8% -12%,rgba(91,76,210,.23),transparent 65%),
+    radial-gradient(760px 500px at 100% 8%,rgba(22,163,140,.12),transparent 62%),
+    linear-gradient(180deg,#080d18 0%,#070b14 55%,#090f1b 100%);
+  color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  letter-spacing:.005em;
+}
+.wrap{max-width:1360px;padding:34px 24px 64px}
+header{padding:18px 20px;margin-bottom:24px;border:1px solid var(--line);border-radius:24px;
+  background:rgba(12,19,32,.78);backdrop-filter:blur(18px);box-shadow:0 18px 50px rgba(0,0,0,.22)}
+.brand{font-size:29px;letter-spacing:-1.1px}
+.brand span{background:linear-gradient(100deg,#a99cff,#70e4c2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{font-weight:650;letter-spacing:.04em}
+.search input{background:#080f1b;border-color:rgba(148,163,184,.24);border-radius:15px;padding:14px 16px}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+button{border-radius:13px;transition:transform .18s ease,filter .18s ease,border-color .18s ease}
+button:not(:disabled):hover{filter:brightness(1.1);transform:translateY(-1px)}
+.search button{background:linear-gradient(135deg,#8d7cff,#6655e8);box-shadow:0 8px 24px rgba(105,85,232,.22)}
+.search-help{padding-left:3px}
+.grid{gap:22px;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr)}
+.card{background:linear-gradient(145deg,rgba(18,28,45,.96),rgba(11,18,30,.98));
+  border:1px solid rgba(148,163,184,.17);border-radius:25px;padding:23px;
+  box-shadow:0 18px 48px rgba(0,0,0,.2)}
+.hero{gap:21px}
+.logo{border-radius:23px;border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 32px rgba(0,0,0,.3)}
+h1{font-size:clamp(27px,3vw,36px);letter-spacing:-1.2px}
+.claim{font-size:18px;letter-spacing:-.2px}
+.live{letter-spacing:.045em}
+.desc{color:#c4cede;line-height:1.72}
+.badge{border:1px solid rgba(148,163,184,.15);background:rgba(148,163,184,.09)}
+.player{background:linear-gradient(135deg,rgba(16,28,43,.96),rgba(9,17,29,.98));
+  border-color:rgba(72,227,154,.22);border-radius:21px;padding:19px}
+.play{background:linear-gradient(145deg,#62f0ad,#28c981);box-shadow:0 0 0 5px rgba(72,227,154,.09),0 12px 28px rgba(30,190,120,.2)}
+.player-title{letter-spacing:-.3px}
+.player-actions a,.icon-btn,.extra-btn{border-radius:12px;background:rgba(148,163,184,.08);border-color:rgba(148,163,184,.18)}
+.player-actions a:hover,.icon-btn:hover,.extra-btn:hover{border-color:rgba(139,123,255,.6)}
+.player-note{line-height:1.5}
+.now-card{margin-top:22px}
+.section-title{font-size:18px;letter-spacing:-.25px}
+.now-track{background:rgba(5,12,22,.62);border-color:rgba(148,163,184,.17);border-radius:18px;padding:16px}
+.now-icon,.now-art{border-radius:16px}
+.now-main strong{letter-spacing:-.3px}
+.stats{gap:12px}
+.stat{background:rgba(5,12,22,.55);border-color:rgba(148,163,184,.16);border-radius:17px;padding:15px}
+.stat b{font-size:26px;letter-spacing:-.7px}
+.updated{margin-top:11px}
+.traffic-card{margin-top:0}
+.traffic-map,.traffic-table-wrap,.history-table-wrap{border-color:rgba(148,163,184,.18);border-radius:17px}
+.traffic-table th{background:#0a1220}
+.traffic-table tr:nth-child(even){background:rgba(148,163,184,.035)}
+.traffic-table td{line-height:1.5}
+.traffic-region,.traffic-filter{border-color:rgba(148,163,184,.2);background:rgba(148,163,184,.07);border-radius:999px}
+.traffic-region.active{background:#e8eaff;color:#15172a}
+.traffic-live{background:rgba(72,227,154,.09);border-color:rgba(72,227,154,.2)}
+.read-btn{border-radius:12px}
+.history-table-wrap{background:rgba(5,12,22,.55)}
+.history-table thead th{background:#0a1220}
+.history-table tbody tr:nth-child(even){background:rgba(148,163,184,.045)}
+.extras-card{margin-top:22px}
+.extras-grid{gap:12px}
+.extra-btn{min-height:48px}
+.favorite-chip{background:rgba(148,163,184,.07);border-color:rgba(148,163,184,.18)}
+.search-results{background:#0b1422;border-color:rgba(148,163,184,.23);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.search-results-head{background:#111d30}
+.search-table th{background:#0a1220}
+.search-table tbody tr:hover{background:rgba(139,123,255,.09)}
+.search-logo{border-radius:12px}
+footer{padding:18px 8px 0;line-height:1.7}
+#stationStatus{font-weight:800}
+#stationStatus.status-offline{color:#ff8d9c}
+#stationStatus.status-unknown{color:#ffd38a}
+@media(max-width:850px){
+  .wrap{padding:20px 14px 42px}
+  header{padding:16px;border-radius:20px}
+  .grid{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .wrap{padding:12px 10px 32px}
+  header{padding:14px;border-radius:18px}
+  .brand{font-size:25px}
+  .card{padding:16px;border-radius:20px}
+  .hero{gap:13px}
+  .logo{width:76px;height:76px}
+  .player{padding:15px}
+  .stats{gap:9px}
+  .stat{padding:12px}
+  .traffic-card .traffic-head h2{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">Radio<span>Hub</span> <small style="font-size:12px;color:#98a4b5">· laut.fm</small></div>
+  <div class="search-area">
+    <form class="search" id="searchForm">
+      <input id="searchInput" autocomplete="off" spellcheck="false" aria-label="Sender suchen" placeholder="Sender suchen …">
+      <button type="submit">Suchen</button>
+      <div class="search-results" id="results" aria-live="polite">
+        <div class="search-results-head"><span>Deine laut.fm-Sender</span><span id="resultCount"></span></div>
+        <div id="resultsContent" class="search-empty">Tippe oben einen Sendernamen ein.</div>
+      </div>
+    </form>
+    <div class="search-help">Nur deine hinterlegten Sender · Treffer erscheinen automatisch beim Tippen</div>
+  </div>
+</header>
+
+<div class="grid">
+<main>
+  <section class="card">
+    <div class="hero">
+      <img id="activeLogo" class="logo" alt="Senderlogo" referrerpolicy="no-referrer" decoding="async" loading="eager">
+      <div style="min-width:0;flex:1">
+        <div class="live" id="onAirStatus">● LIVE</div>
+        <h1 id="activeName">Niklas-FM</h1>
+        <div id="activeClaim" class="claim">Deine Musik,Dein Moment.</div>
+        <div id="activeLocation" class="muted">Bochum-Dahlhausen</div>
+        <div id="activeBadges" class="badges"></div>
+      </div>
+    </div>
+
+    <p id="activeDesc" class="desc">
+      Wir spielen die Songs, die du wirklich hören willst. Keine langen Unterbrechungen,
+      einfach guter Sound für deinen Tag – egal ob im Auto, im Büro oder zu Hause.
+      Dein täglicher Begleiter, direkt aus dem Herzen des Ruhrgebiets.
+    </p>
+
+    <section class="now-card">
+      <div class="section-title"><span>Jetzt läuft</span><span class="live" id="nowLiveStatus">● LIVE</span></div>
+      <div class="now-track">
+        <img id="currentArt" class="now-art is-placeholder" alt="Albumcover" referrerpolicy="no-referrer" decoding="async">
+        <div class="now-main">
+          <strong id="currentArtist">Niklas-FM</strong>
+          <span id="currentSong">Lade aktuellen Song …</span>
+        </div>
+        <div class="now-time" id="currentTime"></div>
+      </div>
+    </section>
+
+    <div class="player">
+      <div class="player-main">
+        <button class="play" id="playBtn" aria-label="Sender starten">▶</button>
+        <div class="player-info">
+          <div class="player-label">Radio starten</div>
+          <div class="player-title" id="playerTitle">Niklas-FM</div>
+          <div class="player-artist" id="playerSubtitle">Klicken, um den Sender zu starten</div>
+        </div>
+      </div>
+      <div class="player-actions"><label class="volume-control" title="Lautstärke">🔊 <input id="volumeRange" type="range" min="0" max="1" step="0.01" value="0.85" aria-label="Lautstärke"></label><button id="muteBtn" class="icon-btn" type="button" title="Stumm">🔊</button>
+        <a id="lautLink" href="https://laut.fm/niklas-fm" target="_blank" rel="noopener">laut.fm öffnen</a>
+        <a id="streamLink" href="https://stream.laut.fm/niklas-fm" target="_blank" rel="noopener">Stream direkt öffnen</a>
+      </div>
+      <div class="player-status" id="streamStatus" aria-live="polite"><span class="status-dot"></span><span id="streamStatusText">Bereit zum Start</span></div>
+      <div class="player-note">Der Browser-Audioplayer bleibt unsichtbar – du steuerst den Sender über den runden ▶-Knopf.</div>
+      <audio id="audio" preload="none"></audio>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="listeners">0</b><span>Hörer</span></div>
+      <div class="stat"><b id="stationStatus">online</b><span>Status</span></div>
+    </div>
+    <div class="updated" id="updated">Noch nicht aktualisiert</div>
+  </section>
+</main>
+
+<aside>
+<section class="card traffic-card">
+      <div class="traffic-head">
+        <div>
+          <h2>🚗 Verkehrsmeldungen</h2>
+          <div class="traffic-subtitle">Aktuelle Meldungen für den ausgewählten Abschnitt</div>
+        </div>
+        <div class="traffic-head-actions">
+          <span class="traffic-live">● LIVE-DATEN</span>
+        </div>
+      </div>
+
+      <div class="traffic-region-tabs" aria-label="Region">
+        <button class="traffic-region active" type="button" data-traffic-region="ruhr">Ruhrgebiet</button>
+        <button class="traffic-region" type="button" data-traffic-region="niederrhein">Niederrhein</button>
+        <button class="traffic-region" type="button" data-traffic-region="rheinland">Rheinland</button>
+        <button class="traffic-region" type="button" data-traffic-region="westfalen">Westfalen</button>
+      </div>
+
+      <div class="traffic-filters" id="trafficFilters" aria-label="Verkehrsfilter">
+        <button class="traffic-filter active" type="button" data-traffic-filter="all">Alle Meldungen</button>
+        <button class="traffic-filter" type="button" data-traffic-filter="jam">🚗 Stau</button>
+        <button class="traffic-filter" type="button" data-traffic-filter="warn">⚠ Warnungen</button>
+        <button class="traffic-filter" type="button" data-traffic-filter="block">⛔ Sperrungen</button>
+        <button class="traffic-filter" type="button" data-traffic-filter="roadwork">🚧 Baustellen</button>
+        <span class="traffic-count" id="trafficCount">—</span>
+      </div>
+      <div class="traffic-table-wrap">
+        <table class="traffic-table">
+          <thead>
+            <tr>
+              <th>Autobahn</th>
+              <th>Richtung</th>
+              <th>Abschnitt</th>
+              <th>Verkehrsinformation</th>
+            </tr>
+          </thead>
+          <tbody id="trafficRows">
+            <tr><td colspan="4" class="traffic-empty">Verkehrsdaten werden geladen …</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="traffic-source">
+        <span id="trafficUpdated">Aktuelle NRW-Verkehrsdaten werden automatisch aktualisiert.</span>
+        <a class="traffic-link" href="https://www.autobahn.de/betrieb-verkehr/verkehrsmeldungen" target="_blank" rel="noopener">Offizielle Verkehrsmeldungen ↗</a>
+      </div>
+      <div class="traffic-read-bottom">
+        <button class="read-btn" id="trafficReadBtn" type="button" aria-pressed="false">🔊 Vorlesen</button>
+      </div>
+    </section>
+
+<section class="card history">
+    <div class="section-title">
+      <span>Zuletzt gelaufen – Musik</span>
+      <button class="secondary" id="refreshBtn" type="button">↻ Aktualisieren</button>
+    </div>
+    <div id="historyList" class="empty">Lade Verlauf …</div>
+  </section>
+</aside>
+</div>
+
+<section class="card extras-card" id="extrasCard">
+  <div class="section-title">RadioHub Extras</div>
+  <div class="extras-grid">
+    <button class="extra-btn" id="favoriteBtn" type="button">☆ Favorit</button>
+    <button class="extra-btn" id="sleepBtn" type="button">⏱ Sleep-Timer</button>
+    <button class="extra-btn" id="autoModeBtn" type="button">🚗 Auto-Modus</button>
+    <button class="extra-btn" id="compactModeBtn" type="button">▣ Kompaktmodus</button>
+  </div>
+  <div class="extras-status" id="extrasStatus">Favoriten und Einstellungen werden nur in diesem Browser gespeichert.</div>
+  <div class="section-title" style="margin-top:18px;font-size:15px">⭐ Deine Favoriten</div>
+  <div id="favoritesList" class="favorites-empty">Noch keine Favoriten gespeichert.</div>
+</section>
+
+<footer>RadioHub 2027 · dein laut.fm-Erlebnis · optimiert für Desktop, Tablet und Smartphone.</footer>
+</div>
+
+<script>
+const PLACEHOLDER_IMAGE='data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22400%22 viewBox=%220 0 400 400%22%3E%3Crect width=%22400%22 height=%22400%22 fill=%22%23111722%22/%3E%3Ccircle cx=%22200%22 cy=%22165%22 r=%2270%22 fill=%22%2337d67a%22 opacity=%22.85%22/%3E%3Cpath d=%22M125 260h150v35H125z%22 fill=%22%2337d67a%22 opacity=%22.85%22/%3E%3C/svg%3E';
+const API='https://api.laut.fm';
+
+const placeholder='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#263248"/><stop offset="1" stop-color="#101722"/></linearGradient></defs>
+  <rect width="640" height="640" rx="72" fill="url(#g)"/>
+  <circle cx="320" cy="300" r="128" fill="#37d67a" opacity=".96"/>
+  <path d="M285 225l115 75-115 75z" fill="#07120b"/>
+  <path d="M185 455h270" stroke="#cbd3df" stroke-width="20" stroke-linecap="round" opacity=".8"/>
+</svg>`);
+
+const fallback={
+  slug:'niklas-fm',
+  name:'Niklas-FM',
+  claim:'Starke Songs, echter Mix – dein Sound rund um die Uhr.',
+  city:'Bochum-Dahlhausen',
+  description:'Niklas-FM steht für abwechslungsreiche Musik, bekannte Favoriten und starke Tracks im durchgehenden Programm. Perfekt zum Mithören im Alltag, Abschalten oder einfach Genießen – rund um die Uhr.',
+  stream_url:'https://stream.laut.fm/niklas-fm',
+  page_url:'https://laut.fm/niklas-fm',
+  image:'https://assets.laut.fm/b80a018324acbe884b9781a9187a3b7b?t=_120x120'
+};
+
+const KNOWN_LOGOS={};
+
+const MY_STATIONS=[
+  fallback,
+  {slug:'niklasheulsmann',name:'niklasheulsmann',stream_url:'https://stream.laut.fm/niklasheulsmann',page_url:'https://laut.fm/niklasheulsmann'},
+  {slug:'niklashuelsmann',name:'NiklasHuelsmann',claim:'Dein Mix, dein Sound.',city:'Witten',description:'Von aktuellen Hits bis zu den größten Klassikern: Bei uns gibt es die perfekte Mischung für jeden Moment. Ob entspannt zum Feierabend oder als Power-Mix für den Tag – wir liefern dir den Sound, der immer passt. Einschalten, wohlfühlen und genießen!',stream_url:'https://stream.laut.fm/niklashuelsmann',page_url:'https://laut.fm/niklashuelsmann'},
+  {slug:'niklashuelsmann-radio',name:'Niklashuelsmann-Radio',claim:'Hier spielt dein Leben.',city:'Witten',description:'Der perfekte Musikmix für deine Ohren: Von fetten Pop-Hits und starkem Rock bis hin zu bestem Hip-Hop. Immer dabei, egal wo du bist!',stream_url:'https://stream.laut.fm/niklashuelsmann-radio',page_url:'https://laut.fm/niklashuelsmann-radio'},
+  {slug:'niklasdj',name:'niklasdj',stream_url:'https://stream.laut.fm/niklasdj',page_url:'https://laut.fm/niklasdj'},
+  {slug:'brian-dj',name:'brian-dj',stream_url:'https://stream.laut.fm/brian-dj',page_url:'https://laut.fm/brian-dj'},
+  {slug:'brian4live',name:'brian4live',stream_url:'https://stream.laut.fm/brian4live',page_url:'https://laut.fm/brian4live'},
+  {slug:'svenja-dj',name:'svenja-dj',stream_url:'https://stream.laut.fm/svenja-dj',page_url:'https://laut.fm/svenja-dj'},
+  {slug:'svenja-radio',name:'svenja-radio',stream_url:'https://stream.laut.fm/svenja-radio',page_url:'https://laut.fm/svenja-radio'},
+  {slug:'jason-dj',name:'jason-dj',stream_url:'https://stream.laut.fm/jason-dj',page_url:'https://laut.fm/jason-dj'},
+  {slug:'celina-dj',name:'celina-dj',stream_url:'https://stream.laut.fm/celina-dj',page_url:'https://laut.fm/celina-dj'},
+  {slug:'andre-dj',name:'andre-dj',stream_url:'https://stream.laut.fm/andre-dj',page_url:'https://laut.fm/andre-dj'},
+  {slug:'nrw-fm',name:'nrw-fm',stream_url:'https://stream.laut.fm/nrw-fm',page_url:'https://laut.fm/nrw-fm'},
+  {slug:'niklasfm-radio',name:'Niklasfm.radio',claim:'you with music.',city:'Berlin',stream_url:'https://stream.laut.fm/niklasfm-radio',page_url:'https://laut.fm/niklasfm-radio'},
+  {slug:'ndw-radio',name:'ndw-radio',stream_url:'https://stream.laut.fm/ndw-radio',page_url:'https://laut.fm/ndw-radio'},
+  {slug:'nrw-radios',name:'nrw-radios',stream_url:'https://stream.laut.fm/nrw-radios',page_url:'https://laut.fm/nrw-radios'},
+  {slug:'ndfm',name:'ndfm',stream_url:'https://stream.laut.fm/ndfm',page_url:'https://laut.fm/ndfm'},
+  {slug:'ndfmradios',name:'ndfmradios',stream_url:'https://stream.laut.fm/ndfmradios',page_url:'https://laut.fm/ndfmradios'},
+  {slug:'niklas-radio1',name:'niklas-radio1',stream_url:'https://stream.laut.fm/niklas-radio1',page_url:'https://laut.fm/niklas-radio1'},
+  {slug:'niklas-radios',name:'niklas-radios',stream_url:'https://stream.laut.fm/niklas-radios',page_url:'https://laut.fm/niklas-radios'},
+  {slug:'jason-radio',name:'jason-radio',stream_url:'https://stream.laut.fm/jason-radio',page_url:'https://laut.fm/jason-radio'},
+  {slug:'radio-linden-bochum',name:'radio-linden-bochum',stream_url:'https://stream.laut.fm/radio-linden-bochum',page_url:'https://laut.fm/radio-linden-bochum'},
+  {slug:'witten-on-air',name:'witten-on-air',stream_url:'https://stream.laut.fm/witten-on-air',page_url:'https://laut.fm/witten-on-air'},
+  {slug:'andrehuelsmann-radio',name:'andrehuelsmann-radio',stream_url:'https://stream.laut.fm/andrehuelsmann-radio',page_url:'https://laut.fm/andrehuelsmann-radio'},
+  {slug:'andre-radio',name:'andre-radio',stream_url:'https://stream.laut.fm/andre-radio',page_url:'https://laut.fm/andre-radio'},
+  {slug:'andrefm',name:'andrefm',stream_url:'https://stream.laut.fm/andrefm',page_url:'https://laut.fm/andrefm'},
+  {slug:'sizzt-fm',name:'sizzt-fm',stream_url:'https://stream.laut.fm/sizzt-fm',page_url:'https://laut.fm/sizzt-fm'},
+  {slug:'sixxt-fm1',name:'sixxt-fm1',stream_url:'https://stream.laut.fm/sixxt-fm1',page_url:'https://laut.fm/sixxt-fm1'},
+  {slug:'radio-mit-niklas',name:'radio-mit-niklas',stream_url:'https://stream.laut.fm/radio-mit-niklas',page_url:'https://laut.fm/radio-mit-niklas'},
+  {slug:'radio-mit-andre',name:'radio-mit-andre',stream_url:'https://stream.laut.fm/radio-mit-andre',page_url:'https://laut.fm/radio-mit-andre'},
+  {slug:'ets2-radio',name:'ets2-radio',stream_url:'https://stream.laut.fm/ets2-radio',page_url:'https://laut.fm/ets2-radio'},
+  {slug:'titanic',name:'titanic',stream_url:'https://stream.laut.fm/titanic',page_url:'https://laut.fm/titanic'},
+  {slug:'bochum-dahlhausen-radio',name:'bochum-dahlhausen-radio',stream_url:'https://stream.laut.fm/bochum-dahlhausen-radio',page_url:'https://laut.fm/bochum-dahlhausen-radio'},
+  {slug:'ruhrgebiet-radio',name:'ruhrgebiet-radio',stream_url:'https://stream.laut.fm/ruhrgebiet-radio',page_url:'https://laut.fm/ruhrgebiet-radio'},
+  {slug:'ruhrgebiet',name:'ruhrgebiet',stream_url:'https://stream.laut.fm/ruhrgebiet',page_url:'https://laut.fm/ruhrgebiet'},
+  {slug:'ruhrgebiet-fm',name:'ruhrgebiet-fm',stream_url:'https://stream.laut.fm/ruhrgebiet-fm',page_url:'https://laut.fm/ruhrgebiet-fm'},
+  {slug:'brian-fm',name:'brian-fm',stream_url:'https://stream.laut.fm/brian-fm',page_url:'https://laut.fm/brian-fm'},
+  {slug:'simulator4',name:'simulator4',stream_url:'https://stream.laut.fm/simulator4',page_url:'https://laut.fm/simulator4'},
+  {slug:'andregaming',name:'andregaming',stream_url:'https://stream.laut.fm/andregaming',page_url:'https://laut.fm/andregaming'},
+  {slug:'niklashuelsmann1',name:'niklashuelsmann1',stream_url:'https://stream.laut.fm/niklashuelsmann1',page_url:'https://laut.fm/niklashuelsmann1'},
+  {slug:'andre-studio',name:'andre-studio',stream_url:'https://stream.laut.fm/andre-studio',page_url:'https://laut.fm/andre-studio'},
+  {slug:'andre-2',name:'andre-2',stream_url:'https://stream.laut.fm/andre-2',page_url:'https://laut.fm/andre-2'},
+  {slug:'andre1',name:'andre1',stream_url:'https://stream.laut.fm/andre1',page_url:'https://laut.fm/andre1'},
+  {slug:'andre',name:'andre',stream_url:'https://stream.laut.fm/andre',page_url:'https://laut.fm/andre'},
+  {slug:'jason',name:'jason',stream_url:'https://stream.laut.fm/jason',page_url:'https://laut.fm/jason'},
+  {slug:'niklas',name:'niklas',stream_url:'https://stream.laut.fm/niklas',page_url:'https://laut.fm/niklas'},
+  {slug:'radio-brian',name:'radio-brian',stream_url:'https://stream.laut.fm/radio-brian',page_url:'https://laut.fm/radio-brian'},
+  {slug:'brian-radio',name:'brian-radio',claim:'Die großen Klassiker – entspannt im Webradio.',city:'Bochum-Linden',description:'Egal ob im Büro, auf dem Weg zur Arbeit oder beim Entspannen – wir sind dein Begleiter mit dem perfekten Musikmix. Wir stehen für gute Laune und die besten Songs ohne lange Umwege. Dein Radio, dein Style, dein BRIAN-RADIO.',stream_url:'https://stream.laut.fm/brian-radio',page_url:'https://laut.fm/brian-radio'},
+  {slug:'brian-radio1',name:'brian-radio1',stream_url:'https://stream.laut.fm/brian-radio1',page_url:'https://laut.fm/brian-radio1'},
+  {slug:'radio-ruhrpott-heimat',name:'radio-ruhrpott-heimat',stream_url:'https://stream.laut.fm/radio-ruhrpott-heimat',page_url:'https://laut.fm/radio-ruhrpott-heimat'},
+  {slug:'ruhrpott-1',name:'ruhrpott-1',stream_url:'https://stream.laut.fm/ruhrpott-1',page_url:'https://laut.fm/ruhrpott-1'},
+  {slug:'ruhrpott-fm',name:'ruhrpott-fm',stream_url:'https://stream.laut.fm/ruhrpott-fm',page_url:'https://laut.fm/ruhrpott-fm'},
+  {slug:'rheinland-radio',name:'rheinland-radio',stream_url:'https://stream.laut.fm/rheinland-radio',page_url:'https://laut.fm/rheinland-radio'},
+  {slug:'whiteplaneradio',name:'whiteplaneradio',claim:'',stream_url:'https://stream.laut.fm/whiteplaneradio',page_url:'https://laut.fm/whiteplaneradio'},
+  {slug:'niklasmusikscheune',name:'niklasmusikscheune',stream_url:'https://stream.laut.fm/niklasmusikscheune',page_url:'https://laut.fm/niklasmusikscheune'},
+  {slug:'rotation',name:'rotation',stream_url:'https://stream.laut.fm/rotation',page_url:'https://laut.fm/rotation'},
+  {slug:'huelsmann-fm',name:'huelsmann-fm',stream_url:'https://stream.laut.fm/huelsmann-fm',page_url:'https://laut.fm/huelsmann-fm'},
+  {slug:'huelsmann-channel',name:'huelsmann-channel',stream_url:'https://stream.laut.fm/huelsmann-channel',page_url:'https://laut.fm/huelsmann-channel'},
+  {slug:'non-stop-pop-fm',name:'non-stop-pop-fm',stream_url:'https://stream.laut.fm/non-stop-pop-fm',page_url:'https://laut.fm/non-stop-pop-fm'},
+  {slug:'lieblingssongs',name:'lieblingssongs',stream_url:'https://stream.laut.fm/lieblingssongs',page_url:'https://laut.fm/lieblingssongs'},
+  {slug:'lieingssongs',name:'lieingssongs',stream_url:'https://stream.laut.fm/lieingssongs',page_url:'https://laut.fm/lieingssongs'},
+  {slug:'niklashuelsmann-fm',name:'niklashuelsmann-fm',stream_url:'https://stream.laut.fm/niklashuelsmann-fm',page_url:'https://laut.fm/niklashuelsmann-fm'},
+  {slug:'hard-station',name:'hard-station',stream_url:'https://stream.laut.fm/hard-station',page_url:'https://laut.fm/hard-station'},
+  {slug:'hyundai-i30-juli-2012',name:'hyundai-i30-juli-2012',stream_url:'https://stream.laut.fm/hyundai-i30-juli-2012',page_url:'https://laut.fm/hyundai-i30-juli-2012'},
+  {slug:'niklas-fm1',name:'niklas-fm1',stream_url:'https://stream.laut.fm/niklas-fm1',page_url:'https://laut.fm/niklas-fm1'},
+  {slug:'jason-fm',name:'jason-fm',stream_url:'https://stream.laut.fm/jason-fm',page_url:'https://laut.fm/jason-fm'},
+  {slug:'autodj',name:'autodj',stream_url:'https://stream.laut.fm/autodj',page_url:'https://laut.fm/autodj'},
+  {slug:'radio-standard',name:'radio-standard',stream_url:'https://stream.laut.fm/radio-standard',page_url:'https://laut.fm/radio-standard'},
+  {slug:'breath-radio',name:'breath-radio',stream_url:'https://stream.laut.fm/breath-radio',page_url:'https://laut.fm/breath-radio'},
+  {slug:'beat58',name:'beat58',stream_url:'https://stream.laut.fm/beat58',page_url:'https://laut.fm/beat58'},
+  {slug:'beat57',name:'beat57',stream_url:'https://stream.laut.fm/beat57',page_url:'https://laut.fm/beat57'},
+  {slug:'langeweile-fm',name:'langeweile fm',claim:'',stream_url:'https://stream.laut.fm/langeweile-fm',page_url:'https://laut.fm/langeweile-fm'},
+  {slug:'rpm-fm',name:'rpm_fm',claim:'RPM-FM: Musik am Limit. Non-Stop Power.',stream_url:'https://stream.laut.fm/rpm-fm',page_url:'https://laut.fm/rpm-fm'},
+  {slug:'meinvibe-radio',name:'meinvibe.radio',claim:'meinvibe-radio: Dein Sound. Dein Gefühl. Dein Vibe.',stream_url:'https://stream.laut.fm/meinvibe-radio',page_url:'https://laut.fm/meinvibe-radio'},
+  {slug:'nh-radio',name:'nh radio',claim:'nh-radio:Modern.Klar.Kompakt.',stream_url:'https://stream.laut.fm/nh-radio',page_url:'https://laut.fm/nh-radio'},
+  {slug:'punkworld',name:'punkworld',claim:'punkworld:Laut. Direkt. Unangepasst.',stream_url:'https://stream.laut.fm/punkworld',page_url:'https://laut.fm/punkworld'},
+  {slug:'einfachfunk',name:'einfachfunk',claim:'einfachfunk: Weniger Reden. Mehr Radio.',stream_url:'https://stream.laut.fm/einfachfunk',page_url:'https://laut.fm/einfachfunk'},
+  {slug:'simulator3',name:'simulator3',stream_url:'https://stream.laut.fm/simulator3',page_url:'https://laut.fm/simulator3'},
+  {slug:'nachflug-fm',name:'nachflug fm',claim:'',stream_url:'https://stream.laut.fm/nachflug-fm',page_url:'https://laut.fm/nachflug-fm'},
+  {slug:'nachtflug-fm',name:'nachtflug fm',claim:'nachtflug-fm: Über den Lichtern der Stadt.',stream_url:'https://stream.laut.fm/nachtflug-fm',page_url:'https://laut.fm/nachtflug-fm'},
+  {slug:'studio',name:'studio',claim:'Deine Lieblings-Klassiker,Pop & Hip-Hop.',stream_url:'https://stream.laut.fm/studio',page_url:'https://laut.fm/studio'},
+  {slug:'brian-2',name:'brian-2',stream_url:'https://stream.laut.fm/brian-2',page_url:'https://laut.fm/brian-2'},
+  {slug:'nachtflug-radio',name:'nachtflug radio',stream_url:'https://stream.laut.fm/nachtflug-radio',page_url:'https://laut.fm/nachtflug-radio'},
+  {slug:'simulatoreins',name:'simulatoreins',stream_url:'https://stream.laut.fm/simulatoreins',page_url:'https://laut.fm/simulatoreins'},
+  {slug:'niklas-radio-2',name:'niklas radio 2',claim:'Die B-Seite deines Alltags.',stream_url:'https://stream.laut.fm/niklas-radio-2',page_url:'https://laut.fm/niklas-radio-2'},
+  {slug:'germany-fm',name:'germany fm',stream_url:'https://stream.laut.fm/germany-fm',page_url:'https://laut.fm/germany-fm'},
+  {slug:'null',name:'null',claim:'Mehr Musik. Weniger Kompromisse.',stream_url:'https://stream.laut.fm/null',page_url:'https://laut.fm/null'},
+  {slug:'test-station-fm',name:'test-station fm',claim:'Test-Zentrale',description:'Test-station FM – Das Labor für neue Radio-Ideen.',stream_url:'https://stream.laut.fm/test-station-fm',page_url:'https://laut.fm/test-station-fm'},
+  {slug:'origin-fm',name:'origin fm',stream_url:'https://stream.laut.fm/origin-fm',page_url:'https://laut.fm/origin-fm'},
+  {slug:'ocon-fm',name:'ocon fm',stream_url:'https://stream.laut.fm/ocon-fm',page_url:'https://laut.fm/ocon-fm'},
+  {slug:'feierabend-fm-1',name:'feierabend fm 1',claim:'',stream_url:'https://stream.laut.fm/feierabend-fm-1',page_url:'https://laut.fm/feierabend-fm-1'},
+  {slug:'feierabend-radio',name:'feierabend radio',claim:'Schluss mit Stress. Dein perfekter Sound für jeden Feierabend.',stream_url:'https://stream.laut.fm/feierabend-radio',page_url:'https://laut.fm/feierabend-radio'},
+  {slug:'studio-huelsmann',name:'studio huelsmann',stream_url:'https://stream.laut.fm/studio-huelsmann',page_url:'https://laut.fm/studio-huelsmann'},
+  {slug:'raveforce-fm',name:'raveforce fm',stream_url:'https://stream.laut.fm/raveforce-fm',page_url:'https://laut.fm/raveforce-fm'},
+  {slug:'live-studio',name:'live_studio',claim:'Nonstop Pop & Rock Dein live_studio.',stream_url:'https://stream.laut.fm/live-studio',page_url:'https://laut.fm/live-studio'},
+  {slug:'freeplay-fm',name:'freeplay fm',stream_url:'https://stream.laut.fm/freeplay-fm',page_url:'https://laut.fm/freeplay-fm'},
+  {slug:'ruhr-beat',name:'ruhr beat',stream_url:'https://stream.laut.fm/ruhr-beat',page_url:'https://laut.fm/ruhr-beat'},
+  {slug:'witchcraft-wizardry-fm',name:'witchcraft wizardry fm',stream_url:'https://stream.laut.fm/witchcraft-wizardry-fm',page_url:'https://laut.fm/witchcraft-wizardry-fm'},
+  {slug:'cyberpunk-radio',name:'cyberpunk radio',stream_url:'https://stream.laut.fm/cyberpunk-radio',page_url:'https://laut.fm/cyberpunk-radio'},
+  {slug:'cyberpunk-fm',name:'cyberpunk fm',claim:'',stream_url:'https://stream.laut.fm/cyberpunk-fm',page_url:'https://laut.fm/cyberpunk-fm'},
+  {slug:'sound-wave-ruhr',name:'sound-wave-ruhr',stream_url:'https://stream.laut.fm/sound-wave-ruhr',page_url:'https://laut.fm/sound-wave-ruhr'},
+  {slug:'obx-radio',name:'obx radio',stream_url:'https://stream.laut.fm/obx-radio',page_url:'https://laut.fm/obx-radio'},
+  {slug:'kanal-x',name:'kanal-x',stream_url:'https://stream.laut.fm/kanal-x',page_url:'https://laut.fm/kanal-x'},
+  {slug:'twin-city-radio',name:'twin-city-radio',stream_url:'https://stream.laut.fm/twin-city-radio',page_url:'https://laut.fm/twin-city-radio'},
+  {slug:'nachtschicht fm 24/7',name:'nachtschicht-fm-24/7',stream_url:'https://stream.laut.fm/nachtschicht-fm-24-7',page_url:'https://laut.fm/nachtschicht-fm-24-7'},
+];
+
+const state={active:{...fallback},refreshing:false,searchToken:0,listenerValue:null,artCache:new Map(),artToken:0,suppressAutoReconnect:false};
+window.RadioHubState=state;
+
+const $=id=>document.getElementById(id);
+
+function slugOf(s){
+  if(s.slug)return s.slug;
+  const u=s.page_url||s.url||'';
+  const m=u.match(/laut\.fm\/([^/?#]+)/i);
+  return m?m[1]:(s.name||'').toLowerCase().trim().replace(/[^a-z0-9äöüß]+/gi,'-').replace(/^-|-$/g,'');
+}
+function normalizeImageUrl(u){
+  if(!u)return '';
+  u=String(u).trim();
+  if(u.startsWith('//'))return 'https:'+u;
+  if(u.startsWith('http://'))return 'https://'+u.slice(7);
+  return u;
+}
+function collectDirectImageUrls(obj){
+  if(!obj||typeof obj!=='object')return [];
+  const keys=['image','logo','logo_url','image_url','station_image','station_logo','icon','icon_url','avatar','avatar_url'];
+  const out=[];
+  for(const key of keys){
+    const value=obj[key];
+    if(typeof value==='string' && /^(https?:)?\/\//i.test(value))out.push(value);
+  }
+  return out;
+}
+function collectLautAssetUrls(obj,out=[],depth=0){
+  if(!obj||typeof obj!=='object'||depth>2)return out;
+  for(const [key,value] of Object.entries(obj)){
+    if(key==='current_song'||key==='last_songs')continue;
+    if(typeof value==='string' && /https?:\/\/assets\.laut\.fm\//i.test(value))out.push(value);
+    else if(value&&typeof value==='object')collectLautAssetUrls(value,out,depth+1);
+  }
+  return out;
+}
+function expandLautAssetUrl(u){
+  u=normalizeImageUrl(u);
+  if(!u)return [];
+  if(!/assets\.laut\.fm\//i.test(u))return [u];
+  const base=u.replace(/\?[^#]*$/,'');
+  return [
+    u,
+    `${base}?t=_640x640`,
+    `${base}?t=_120x120`,
+    `${base}?t=_80x80`,
+    `${base}?t=_90x90`,
+    base
+  ];
+}
+function lautFmStationLogoFields(s){
+  if(!s || typeof s!=='object') return [];
+  const keys=['station_120x120','station_640x640','station_80x80','station'];
+  const out=[];
+  for(const key of keys){
+    const value=s[key];
+    if(typeof value==='string' && /https?:\/\/assets\.laut\.fm\//i.test(value)){
+      out.push(value);
+    }
+  }
+  return out;
+}
+
+function stationImageCandidates(s){
+  const slug=slugOf(s);
+  const explicit=lautFmStationLogoFields(s).flatMap(expandLautAssetUrl);
+  const direct=collectDirectImageUrls(s).flatMap(expandLautAssetUrl);
+  const assets=collectLautAssetUrls(s).flatMap(expandLautAssetUrl);
+  const known=KNOWN_LOGOS[slug]? [KNOWN_LOGOS[slug]] : [];
+  const legacy=slug?[
+    `https://assets.laut.fm/user/${encodeURIComponent(slug)}/user_640x640.jpg`,
+    `https://assets.laut.fm/user/${encodeURIComponent(slug)}/user.jpg`,
+    `https://assets.laut.fm/user/${encodeURIComponent(slug)}/user_640x640.png`
+  ]:[];
+  return [...new Set([...explicit,...direct,...assets,...known,...legacy].map(normalizeImageUrl).filter(Boolean))];
+}
+function imageOf(s){return stationImageCandidates(s)[0]||''}
+
+function logoUrlForBrowser(url){
+  const normalized=normalizeImageUrl(url);
+  if(!normalized)return normalized;
+  const token=Math.floor(Date.now()/60000);
+  if(/[?&]rhlogo=/.test(normalized)){
+    return normalized.replace(/([?&]rhlogo=)\d+/, `$1${token}`);
+  }
+  return normalized+(normalized.includes('?')?'&':'?')+`rhlogo=${token}`;
+}
+
+function songImageCandidates(song){
+  if(!song)return [];
+  const out=[];
+  for(const key of ['image','image_url','cover','cover_url','art','artwork','artwork_url','thumbnail','thumb']){
+    const value=song[key];
+    if(typeof value==='string' && /^(https?:)?\/\//i.test(value))out.push(value);
+  }
+  const artist=song.artist && typeof song.artist==='object' ? song.artist : null;
+  if(artist){
+    for(const key of ['image','image_url','avatar','avatar_url']){
+      const value=artist[key];
+      if(typeof value==='string' && /^(https?:)?\/\//i.test(value))out.push(value);
+    }
+  }
+  return [...new Set(out.map(normalizeImageUrl).filter(Boolean))];
+}
+function setImg(img,station){
+  const candidates=stationImageCandidates(station);
+  img.referrerPolicy='no-referrer';
+  img.decoding='async';
+  img.loading='eager';
+
+  const current=normalizeImageUrl(img.currentSrc||img.src||'');
+  const wantedRaw=normalizeImageUrl(candidates[0]||placeholder);
+  const wanted=wantedRaw===placeholder?placeholder:logoUrlForBrowser(wantedRaw);
+  if(img.dataset.loadedLogo===wanted || current===wanted)return;
+
+  let i=0;
+  const tryNext=()=>{
+    const rawUrl=candidates[i]||placeholder;
+    if(rawUrl===placeholder){
+      img.onerror=null;
+      img.src=placeholder;
+      img.dataset.loadedLogo=placeholder;
+      return;
+    }
+    const url=logoUrlForBrowser(rawUrl);
+
+    const probe=new Image();
+    probe.decoding='async';
+    probe.referrerPolicy='no-referrer';
+    probe.onload=()=>{
+      img.onerror=null;
+      img.src=url;
+      img.dataset.loadedLogo=url;
+    };
+    probe.onerror=()=>{
+      i++;
+      if(i<candidates.length)tryNext();
+      else{
+        img.onerror=null;
+        img.src=placeholder;
+        img.dataset.loadedLogo=placeholder;
+      }
+    };
+    probe.src=url;
+  };
+  tryNext();
+}
+function esc(v){
+  return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+}
+
+function normalizeList(value){
+  if(Array.isArray(value))return value.filter(v=>v&&typeof v==='object');
+  if(!value)return [];
+
+  if(Array.isArray(value.last_songs))return normalizeList(value.last_songs);
+  if(Array.isArray(value.songs))return normalizeList(value.songs);
+  if(Array.isArray(value.items))return normalizeList(value.items);
+  if(Array.isArray(value.results))return normalizeList(value.results);
+
+  if(typeof value==='object' && (value.title || value.name || value.artist)){
+    return [value];
+  }
+  return [];
+}
+
+function songText(song){
+  if(!song || typeof song!=='object')return null;
+
+  let artist='';
+  if(song.artist && typeof song.artist==='object'){
+    artist=String(song.artist.name||song.artist.title||'');
+  }else{
+    artist=String(song.artist||song.artist_name||'');
+  }
+
+  const title=String(song.title||song.track||song.song||song.name||'').trim();
+  if(!title && !artist)return null;
+
+  return {
+    title:title||'Unbekannter Titel',
+    artist:artist.trim(),
+    album:String(song.album||'').trim()
+  };
+}
+
+function fmtTime(value){
+  if(value==null || value==='') return '';
+  if(value instanceof Date && !Number.isNaN(value.getTime())){
+    return value.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+  }
+  const raw=String(value).trim();
+  const m=raw.match(/(?:T|\s)(\d{2}:\d{2})(?::\d{2})?/);
+  if(m) return m[1];
+  const d=new Date(raw);
+  if(!Number.isNaN(d.getTime())){
+    return d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+  }
+  return '';
+}
+
+function sameSong(a,b){
+  const x=songText(a),y=songText(b);
+  if(!x||!y)return false;
+  return x.title.trim().toLowerCase()===y.title.trim().toLowerCase()
+      && x.artist.trim().toLowerCase()===y.artist.trim().toLowerCase();
+}
+
+const TRAFFIC_API='https://verkehr.autobahn.de/o/autobahn';
+
+const TRAFFIC_REGIONS={
+  ruhr:{
+    label:'Ruhrgebiet',
+    roads:['A1','A2','A3','A40','A42','A43','A44','A45','A46','A52','A445','A448','A516','A524','A535'],
+    bbox:{minLon:6.95,maxLon:8.05,minLat:51.20,maxLat:52.15}
+  },
+  niederrhein:{
+    label:'Niederrhein',
+    roads:['A3','A31','A40','A42','A44','A52','A57','A59','A61','A516','A524'],
+    bbox:{minLon:5.75,maxLon:7.35,minLat:51.15,maxLat:52.60}
+  },
+  rheinland:{
+    label:'Rheinland',
+    roads:['A1','A3','A4','A44','A46','A52','A57','A59','A61','A555','A559','A562'],
+    bbox:{minLon:6.30,maxLon:7.55,minLat:50.45,maxLat:51.55}
+  },
+  westfalen:{
+    label:'Westfalen',
+    roads:['A1','A2','A30','A31','A33','A40','A42','A43','A44','A45','A46','A52','A445','A448'],
+    bbox:{minLon:6.75,maxLon:9.00,minLat:51.35,maxLat:52.70}
+  }
+};
+let trafficRegion='ruhr';
+let trafficFilter='all';
+let trafficData=[];
+let trafficBusy=false;
+
+function trafficArray(v){
+  if(Array.isArray(v)) return v;
+  if(Array.isArray(v?.warning)) return v.warning;
+  if(Array.isArray(v?.warnings)) return v.warnings;
+  if(Array.isArray(v?.closure)) return v.closure;
+  if(Array.isArray(v?.closures)) return v.closures;
+  if(Array.isArray(v?.roadworks)) return v.roadworks;
+  if(Array.isArray(v?.items)) return v.items;
+  if(Array.isArray(v?.results)) return v.results;
+  return [];
+}
+function trafficText(v){
+  if(Array.isArray(v)) return v.filter(Boolean).map(String).join(' · ');
+  return String(v||'').trim();
+}
+function trafficDescription(w){
+  return trafficText(w.description||w.descriptionText||w.text||w.warningText||w.shortDescription||w.subtitle||w.title||'Verkehrsmeldung');
+}
+function trafficDirection(w){
+  const direct=w.direction||w.directionText||w.travelDirection||w.roadDirection||w.subtitle||'';
+  if(direct) return trafficText(direct);
+  const text=trafficDescription(w);
+  const m=text.match(/([A-Za-zÄÖÜäöüß .-]+)\s+Richtung\s+([A-Za-zÄÖÜäöüß .-]+)/i);
+  return m ? `${m[1].trim()} Richtung ${m[2].trim()}` : 'beide Richtungen';
+}
+function trafficLocation(w){
+  const title=String(w.title||'').replace(/^A\s*\d+\s*\|\s*/i,'').trim();
+  if(title) return title;
+  const d=trafficDescription(w);
+  const lines=Array.isArray(w.description)?w.description.map(String).filter(Boolean):d.split(' · ');
+  const useful=lines.find(x=>/^(zwischen|ab |bis |bei |im Bereich|Höhe |am |auf Höhe )/i.test(x.trim()));
+  return useful||lines.find(x=>!/^(Beginn|Ende):/i.test(x.trim()))||'Abschnitt nicht angegeben';
+}
+function trafficPoint(w){
+  const c=w.coordinate||{};
+  const lon=Number(c.long??c.lon??w.longitude);
+  const lat=Number(c.lat??w.latitude);
+  if(Number.isFinite(lon)&&Number.isFinite(lat)) return {lon,lat};
+
+  const raw=String(w.point||'').split(',');
+  if(raw.length===2){
+    const lon2=Number(raw[0]),lat2=Number(raw[1]);
+    if(Number.isFinite(lon2)&&Number.isFinite(lat2)) return {lon:lon2,lat:lat2};
+  }
+  return null;
+}
+function trafficInRegion(w,regionKey){
+  const region=TRAFFIC_REGIONS[regionKey];
+  if(!region) return true;
+  const p=trafficPoint(w);
+  if(p){
+    return p.lon>=region.bbox.minLon && p.lon<=region.bbox.maxLon &&
+           p.lat>=region.bbox.minLat && p.lat<=region.bbox.maxLat;
+  }
+  return region.roads.includes(w.__road);
+}
+function trafficClassificationText(w){
+  const parts=[];
+  if(Array.isArray(w.description)) parts.push(...w.description.map(String));
+  else if(w.description) parts.push(String(w.description));
+  if(w.title) parts.push(String(w.title));
+  if(w.subtitle) parts.push(String(w.subtitle));
+  if(Array.isArray(w.footer)) parts.push(...w.footer.map(String));
+  return parts.join(' · ').toLowerCase();
+}
+
+function trafficType(w,service){
+  if(service==='closure') return ['block','⛔ Sperrung'];
+  if(service==='roadworks') return ['roadwork','🚧 Baustelle'];
+
+  const display=String(w.display_type||w.displayType||'').toUpperCase();
+  if(display==='CLOSURE'||display==='CLOSURE_ENTRY_EXIT') return ['block','⛔ Sperrung'];
+  if(display==='ROADWORKS'||display==='SHORT_TERM_ROADWORKS') return ['roadwork','🚧 Baustelle'];
+
+  const text=trafficClassificationText(w);
+
+  if(/\b(stau|stauende|stauerscheinung|stockender verkehr|stau im verkehr)\b/.test(text)){
+    return ['jam','🚗 Stau'];
+  }
+
+  if(service==='warning') return ['warn','⚠ Warnung'];
+  return ['info','ℹ Verkehr'];
+}
+function trafficMatchesFilter(w){
+  if(trafficFilter==='all') return true;
+  return trafficType(w,w.__service)[0]===trafficFilter;
+}
+function trafficStatusText(w){
+  const d=trafficClassificationText(w);
+  if(/\b(stau|stauende|stauerscheinung|stockender verkehr|stau im verkehr)\b/.test(d)) return 'Stau / stockender Verkehr';
+  if(/\bpanne\b|liegengebliebenes fahrzeug/.test(d)) return 'Panne / liegengebliebenes Fahrzeug';
+  if(/gegenstand|fahrzeugteil|ladung/.test(d)) return 'Gefahr auf der Fahrbahn';
+  if(/gefahr/.test(d)) return 'Gefahr / Behinderung';
+  if(/baustell|arbeiten|sanierung|instandsetzung/.test(d)) return 'Baustelle / Fahrbahnarbeiten';
+  if(/sperr|gesperrt/.test(d)) return 'Sperrung';
+  return trafficType(w,w.__service)[1].replace(/^[^A-Za-zÄÖÜäöüß]+/,'').trim();
+}
+function trafficDetailText(w){
+  const raw=Array.isArray(w.description)?w.description.map(String).filter(Boolean):[trafficDescription(w)];
+  const cleaned=raw.filter(x=>! /^(Beginn|Ende):/i.test(x.trim()));
+  return cleaned.join(' · ');
+}
+function trafficDateText(w){
+  const raw=trafficDescription(w);
+  const parts=Array.isArray(w.description)?w.description.map(String):[];
+  return parts.filter(x=>/^(Beginn|Ende):/i.test(x.trim())).join(' · ');
+}
+function trafficSort(a,b){
+  const rank={block:0,jam:1,warn:2,roadwork:3,info:4};
+  return (rank[trafficType(a,a.__service)[0]]??9)-(rank[trafficType(b,b.__service)[0]]??9);
+}
+
+function isNRWTrafficItem(item){
+  const road=String(item?.__road||item?.road||item?.route||'').trim().toUpperCase();
+  const text = [
+    item?.title, item?.description, item?.text, item?.subtitle,
+    item?.road, item?.route, item?.region, item?.state, item?.bundesland
+  ].filter(Boolean).join(' ').toLowerCase();
+
+  const nonNRW = /\b(bayern|berlin|brandenburg|bremen|hamburg|hessen|mecklenburg[- ]vorpommern|niedersachsen|rheinland[- ]pfalz|saarland|sachsen|sachsen[- ]anhalt|schleswig[- ]holstein|thüringen|baden[- ]württemberg)\b/i;
+  if(nonNRW.test(text)) return false;
+
+  if(/^A\d{1,3}$/.test(road)) return true;
+
+  const nrw = /\b(nordrhein[- ]westfalen|nrw|ruhrgebiet|rheinland|westfalen)\b/i;
+  return nrw.test(text);
+}
+
+function renderTraffic(){
+  const rows=$('trafficRows');
+  const region=TRAFFIC_REGIONS[trafficRegion];
+  const visible=trafficData
+    .filter(w=>trafficInRegion(w,trafficRegion))
+    .filter(trafficMatchesFilter)
+    .sort(trafficSort);
+
+  const allRegion=trafficData.filter(w=>trafficInRegion(w,trafficRegion));
+  const counts={jam:0,warn:0,block:0,roadwork:0};
+  allRegion.forEach(w=>{
+    const k=trafficType(w,w.__service)[0];
+    if(k in counts) counts[k]++;
+  });
+  $('trafficCount').textContent=
+    `${allRegion.length} Meldungen · ${region.label} · 🚗 ${counts.jam} · ⚠ ${counts.warn} · ⛔ ${counts.block} · 🚧 ${counts.roadwork}`;
+
+  if(!visible.length){
+    const noMessages=allRegion.length===0;
+    rows.innerHTML=noMessages
+      ? `<tr class="traffic-ok-row"><td colspan="4">
+          <span class="traffic-type ok">🟢 Keine aktuelle Meldung</span>
+          <span class="traffic-message-detail">Für den Bereich ${esc(region.label)} liegt derzeit keine aktuelle Meldung aus der Autobahn-Verkehrsdatenquelle vor.</span>
+        </td></tr>`
+      : '<tr><td colspan="4" class="traffic-empty">Für diesen Filter liegt aktuell keine Meldung vor.</td></tr>';
+    return;
+  }
+
+  rows.innerHTML=visible.map(w=>{
+    const [cls,label]=trafficType(w,w.__service);
+    const detail=trafficDetailText(w);
+    const date=trafficDateText(w);
+    return `<tr data-traffic-kind="${esc(cls)}">
+      <td class="traffic-road">${esc(w.__road)}</td>
+      <td>${esc(trafficDirection(w)||'—')}</td>
+      <td>
+        <span class="traffic-location-title">${esc(trafficLocation(w)||'—')}</span>
+        ${date?`<span class="traffic-location-detail">${esc(date)}</span>`:''}
+      </td>
+      <td>
+        <span class="traffic-type ${cls}">${esc(label)}</span>
+        <span class="traffic-message-detail">${esc(detail||trafficStatusText(w))}</span>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function fetchTrafficService(road,service){
+  const r=await fetch(`${TRAFFIC_API}/${road}/services/${service}`,{cache:'no-store'});
+  if(r.status===204) return [];
+  if(!r.ok) throw Error(`${road}/${service}: ${r.status}`);
+  const text=await r.text();
+  if(!text.trim()) return [];
+  return trafficArray(JSON.parse(text));
+}
+
+async function trafficPool(jobs,limit=6){
+  const results=new Array(jobs.length);
+  let next=0;
+  async function worker(){
+    while(true){
+      const i=next++;
+      if(i>=jobs.length) return;
+      try{results[i]=await jobs[i]();}
+      catch(error){results[i]={error};}
+    }
+  }
+  await Promise.all(Array.from({length:Math.min(limit,jobs.length)},worker));
+  return results;
+}
+
+async function loadTraffic(){
+  if(trafficBusy)return;
+  trafficBusy=true;
+  try{
+    const roads=[...new Set(Object.values(TRAFFIC_REGIONS).flatMap(r=>r.roads))];
+    const jobs=[];
+    for(const road of roads){
+      for(const service of ['warning','closure','roadworks']){
+        jobs.push(async()=>{
+          const items=await fetchTrafficService(road,service);
+          return {road,service,items};
+        });
+      }
+    }
+
+    const results=await trafficPool(jobs,6);
+    const entries=[];
+    let successful=0;
+    for(const result of results){
+      if(result?.error) continue;
+      successful++;
+      for(const w of result.items||[]){
+        entries.push({...w,__road:result.road,__service:result.service});
+      }
+    }
+    if(successful===0) throw Error('Keine Verkehrsdienste erreichbar');
+
+    const seen=new Set();
+    trafficData=entries.filter(isNRWTrafficItem).filter(w=>{
+      const id=String(w.identifier||w.id||'');
+      const key=(w.__service||'')+'|'+(id || (w.__road+'|'+trafficDirection(w)+'|'+trafficLocation(w)+'|'+trafficDetailText(w)));
+      if(seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).slice(0,600);
+
+    renderTraffic();
+    $('trafficUpdated').textContent=
+      `${TRAFFIC_REGIONS[trafficRegion].label}: aktualisiert ${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}`;
+  }catch(e){
+    trafficData=[];
+    $('trafficRows').innerHTML='<tr><td colspan="4" class="traffic-empty">Die aktuellen Verkehrsdaten konnten gerade nicht geladen werden. Es werden keine Beispielmeldungen angezeigt.</td></tr>';
+    $('trafficCount').textContent='—';
+    $('trafficUpdated').textContent='Verkehrsdaten momentan nicht erreichbar – neuer Versuch folgt automatisch.';
+  }finally{
+    trafficBusy=false;
+  }
+}
+
+document.addEventListener('click',e=>{
+  const regionBtn=e.target.closest('[data-traffic-region]');
+  if(regionBtn){
+    trafficRegion=regionBtn.dataset.trafficRegion||'ruhr';
+    document.querySelectorAll('[data-traffic-region]').forEach(b=>b.classList.toggle('active',b===regionBtn));
+    trafficFilter='all';
+    document.querySelectorAll('[data-traffic-filter]').forEach(b=>b.classList.toggle('active',b.dataset.trafficFilter==='all'));
+    renderTraffic();
+    return;
+  }
+
+  const btn=e.target.closest('[data-traffic-filter]');
+  if(!btn)return;
+  trafficFilter=btn.dataset.trafficFilter||'all';
+  document.querySelectorAll('[data-traffic-filter]').forEach(b=>b.classList.toggle('active',b===btn));
+  renderTraffic();
+});
+
+loadTraffic();
+setInterval(loadTraffic,60000);
+
+(function(){
+  const btn=$('trafficReadBtn');
+  if(!btn) return;
+
+  const synth=window.speechSynthesis;
+  const supported=!!(synth && 'SpeechSynthesisUtterance' in window);
+  const audio=$('audio');
+  let readTimer=0;
+  let readRun=0;
+  let restoreVolume=null;
+
+  function duckMusic(){
+    if(!audio) return;
+    restoreVolume=audio.volume;
+    audio.volume=Math.min(audio.volume,0.18);
+  }
+
+  function restoreMusic(){
+    if(!audio || restoreVolume===null) return;
+    audio.volume=restoreVolume;
+    restoreVolume=null;
+  }
+
+  function stopReading(){
+    readRun++;
+    if(readTimer){clearTimeout(readTimer);readTimer=0;}
+    try{synth?.cancel();}catch(e){}
+    restoreMusic();
+    btn.classList.remove('active');
+    btn.setAttribute('aria-pressed','false');
+    btn.textContent='🔊 Vorlesen';
+  }
+
+  if(!supported){
+    btn.addEventListener('click',()=>{
+      alert('Vorlesen wird von diesem Browser nicht unterstützt. Bitte zum Vorlesen z.B. Chrome auf Android oder einen Browser mit aktivierter Sprachausgabe verwenden.');
+    });
+    return;
+  }
+
+  function getTrafficText(){
+    const rows=document.querySelectorAll('#trafficRows tr');
+    const parts=[];
+    rows.forEach(row=>{
+      const cells=row.querySelectorAll('td');
+      if(cells.length<4 || row.dataset.trafficKind==='status') return;
+      const road=cells[0].innerText.trim();
+      const direction=cells[1].innerText.trim();
+      const location=cells[2].innerText.trim();
+      const message=cells[3].innerText.trim();
+      if(road) parts.push(`${road}. Richtung ${direction}. ${location}. ${message}.`);
+    });
+    return parts.length
+      ? `Verkehr aktuell. ${parts.join(' ')}`
+      : 'Verkehr aktuell. Es liegen momentan keine Verkehrsmeldungen vor.';
+  }
+
+  function pickGermanVoice(){
+    const voices=synth.getVoices ? synth.getVoices() : [];
+    return voices.find(v=>/^de(-|_)/i.test(v.lang)) ||
+           voices.find(v=>/german|deutsch/i.test(v.name)) || null;
+  }
+
+  function speakChunks(text){
+    const clean=text.replace(/\s+/g,' ').trim();
+    const chunks=[];
+    let rest=clean;
+    while(rest.length>220){
+      let cut=rest.lastIndexOf('. ',220);
+      if(cut<100) cut=rest.lastIndexOf(' ',220);
+      if(cut<1) cut=220;
+      chunks.push(rest.slice(0,cut+1).trim());
+      rest=rest.slice(cut+1).trim();
+    }
+    if(rest)chunks.push(rest);
+
+    const myRun=++readRun;
+    let index=0;
+    const next=()=>{
+      if(myRun!==readRun) return;
+      if(index>=chunks.length){stopReading();return;}
+      const u=new SpeechSynthesisUtterance(chunks[index++]);
+      const voice=pickGermanVoice();
+      u.lang=voice?.lang || 'de-DE';
+      if(voice)u.voice=voice;
+      u.rate=.90;
+      u.pitch=1;
+      u.volume=1;
+      u.onstart=()=>{
+        if(myRun!==readRun){try{synth.cancel();}catch(e){};return;}
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed','true');
+        btn.textContent='⏹ Stoppen';
+      };
+      u.onend=()=>{
+        if(myRun!==readRun) return;
+        readTimer=setTimeout(()=>{readTimer=0;next();},80);
+      };
+      u.onerror=()=>{
+        if(myRun!==readRun) return;
+        stopReading();
+        alert('Die Sprachausgabe konnte auf diesem Gerät gerade nicht gestartet werden.');
+      };
+      synth.speak(u);
+      try{synth.resume();}catch(e){}
+    };
+
+    try{synth.cancel();}catch(e){}
+    duckMusic();
+    readTimer=setTimeout(()=>{readTimer=0;next();},60);
+  }
+
+  btn.addEventListener('click',()=>{
+    if(synth.speaking || synth.pending || btn.classList.contains('active')){
+      stopReading();
+      return;
+    }
+    speakChunks(getTrafficText());
+  });
+
+  if(synth.onvoiceschanged!==undefined){
+    synth.onvoiceschanged=()=>{};
+  }
+})();
+
+function isNewsSong(song){
+  const type=String(song?.type||song?.category||'').toLowerCase();
+  const text=[
+    song?.title,
+    song?.artist?.name,
+    song?.genre,
+    song?.album
+  ].filter(Boolean).join(' ').toLowerCase();
+
+  return /news|nachricht|weather|wetter|verkehr|traffic/.test(type) ||
+         /nachrichten|nachricht|wetter|verkehrsmeldung|verkehrsnews/.test(text);
+}
+
+function newsPlaceholderSvg(){
+  return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#1b2433"/>
+          <stop offset="1" stop-color="#0c121b"/>
+        </linearGradient>
+      </defs>
+      <rect width="640" height="640" rx="72" fill="url(#g)"/>
+      <rect x="154" y="116" width="332" height="408" rx="22" fill="#f4f7fb"/>
+      <rect x="188" y="158" width="264" height="28" rx="10" fill="#293446"/>
+      <rect x="188" y="214" width="112" height="104" rx="10" fill="#d9dee7"/>
+      <rect x="320" y="214" width="132" height="18" rx="8" fill="#293446"/>
+      <rect x="320" y="250" width="132" height="18" rx="8" fill="#9aa6b8"/>
+      <rect x="320" y="286" width="96" height="18" rx="8" fill="#9aa6b8"/>
+      <rect x="188" y="348" width="264" height="18" rx="8" fill="#293446"/>
+      <rect x="188" y="384" width="236" height="18" rx="8" fill="#9aa6b8"/>
+      <rect x="188" y="420" width="202" height="18" rx="8" fill="#9aa6b8"/>
+      <circle cx="500" cy="492" r="58" fill="#37d67a"/>
+      <path d="M469 500h62M480 478h40M480 522h40" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+    </svg>`);
+}
+
+function setNewsArt(img){
+  const url=newsPlaceholderSvg();
+  if(img.dataset.coverUrl===url)return;
+  img.src=url;
+  img.dataset.coverUrl=url;
+  img.dataset.songKey='__news__';
+  img.dataset.coverLoading='';
+  img.classList.add('is-placeholder');
+  img.alt='Nachrichten';
+}
+
+async function loadAlbumArt(song){
+  const img=$('currentArt');
+
+  if(isNewsSong(song)){
+    state.artToken++;
+    setNewsArt(img);
+    return;
+  }
+
+  const songInfo=songText(song);
+  const artist=song?.artist&&typeof song.artist==='object'
+    ?(song.artist.name||''):String(song?.artist||'');
+  const title=String(song?.title||'').trim();
+  const songKey=(artist+'|'+title).toLowerCase();
+
+  if(songKey && img.dataset.songKey===songKey &&
+     (img.dataset.coverUrl || img.dataset.coverLoading==='1')) return;
+
+  const token=++state.artToken;
+  img.dataset.songKey=songKey;
+  img.dataset.coverLoading='1';
+
+  if(!song || !songInfo){
+    img.dataset.coverLoading='';
+    img.dataset.coverUrl=placeholder;
+    if(img.currentSrc!==placeholder)img.src=placeholder;
+    img.classList.add('is-placeholder');
+    img.alt='Albumcover';
+    return;
+  }
+
+  img.alt=`Albumcover: ${title}${artist?' – '+artist:''}`;
+
+  const applyCover=(url)=>{
+    if(token!==state.artToken)return;
+    const target=url||placeholder;
+    const probe=new Image();
+    probe.decoding='async';
+    probe.onload=()=>{
+      if(token!==state.artToken)return;
+      img.src=target;
+      img.dataset.coverUrl=target;
+      img.dataset.coverLoading='';
+      img.classList.remove('is-placeholder');
+    };
+    probe.onerror=()=>{
+      if(token!==state.artToken)return;
+      img.dataset.coverLoading='';
+      if(!img.dataset.coverUrl){
+        img.src=placeholder;
+        img.dataset.coverUrl=placeholder;
+        img.classList.add('is-placeholder');
+      }
+    };
+    probe.src=target;
+  };
+
+  const direct=songImageCandidates(song);
+  if(direct.length){
+    applyCover(direct[0]);
+    return;
+  }
+
+  const key=songKey;
+  if(state.artCache.has(key)){
+    applyCover(state.artCache.get(key));
+    return;
+  }
+
+  try{
+    const term=encodeURIComponent(`${artist} ${title}`.trim());
+    const data=await getJSON(`https://itunes.apple.com/search?term=${term}&entity=song&limit=5`);
+    if(token!==state.artToken)return;
+    const results=Array.isArray(data?.results)?data.results:[];
+    const normalized=(v)=>String(v||'').toLowerCase().replace(/[^a-z0-9äöüß]+/gi,' ').trim();
+    const a=normalized(artist),t=normalized(title);
+    const exact=results.find(r=>normalized(r.artistName)===a&&normalized(r.trackName)===t)||results[0];
+    const art=exact?.artworkUrl100||exact?.artworkUrl60||'';
+    if(art){
+      const large=art.replace(/\d+x\d+bb\./i,'600x600bb.');
+      state.artCache.set(key,large);
+      applyCover(large);
+    }else{
+      applyCover('');
+    }
+  }catch(e){
+    if(token===state.artToken){
+      img.dataset.coverLoading='';
+      if(!img.dataset.coverUrl){
+        img.src=placeholder;
+        img.dataset.coverUrl=placeholder;
+        img.classList.add('is-placeholder');
+      }
+    }
+  }
+}
+
+function renderActive(s){
+  $('activeName').textContent=s.name||state.active.name;
+  $('activeClaim').textContent=s.claim||s.tagline||s.slogan||'';
+  $('activeClaim').style.display=$('activeClaim').textContent?'block':'none';
+  $('activeLocation').textContent=s.city||s.location||s.country||'';
+  $('activeDesc').textContent=s.description||s.desc||'';
+  $('activeDesc').style.display=$('activeDesc').textContent?'block':'none';
+
+  setImg($('activeLogo'),s);
+
+  const genres=Array.isArray(s.genres)?s.genres:(s.genre?[s.genre]:[]);
+  $('activeBadges').innerHTML=genres.slice(0,6).map(g=>
+    `<span class="badge">${esc(typeof g==='object'?(g.name||''):g)}</span>`).join('');
+
+  const stream=s.stream_url||`https://stream.laut.fm/${encodeURIComponent(s.slug)}`;
+  const audio=$('audio');
+  if(audio.dataset.streamUrl!==stream){
+    audio.dataset.streamUrl=stream;
+    audio.src=stream;
+  }
+  $('streamLink').href=stream;
+  $('lautLink').href=s.page_url||`https://laut.fm/${encodeURIComponent(s.slug)}`;
+
+  $('playerTitle').textContent=s.name||s.slug;
+  $('playerSubtitle').textContent='Klicken, um den Sender zu starten';
+
+  const song=songText(s.current_song);
+  $('currentSong').textContent=song?.title||'Aktueller Song nicht verfügbar';
+  $('currentArtist').textContent=song?.artist||s.name||'';
+  $('currentTime').textContent=fmtTime(s.current_song?.started_at||s.current_song?.start);
+  loadAlbumArt(s.current_song);
+
+  const n=Number(s.listeners);
+  if(Number.isFinite(n)&&n>=0){
+    state.listenerValue=Math.round(n);
+    $('listeners').textContent=state.listenerValue;
+  }else if(Number.isFinite(state.listenerValue)){
+    $('listeners').textContent=state.listenerValue;
+  }
+}
+
+function isMusicHistoryItem(song){
+  if(!song || typeof song!=='object') return false;
+
+  const type=String(song.type||song.kind||song.category||'').toLowerCase();
+  const blockedTypes=[
+    'news','weather','information','info','jingle','station_jingle',
+    'station-id','station_id','promo','commercial','advertisement',
+    'sweep','program','show','moderation'
+  ];
+  if(blockedTypes.some(t=>type===t || type.includes(t))) return false;
+
+  const text=`${song.title||''} ${song.artist?.name||song.artist||''}`.toLowerCase();
+  const blockedText=[
+    'nachrichten & wetter',
+    'nachrichten und wetter',
+    'verkehrsnachrichten',
+    'wetterbericht',
+    'verkehr & wetter',
+    'verkehr und wetter'
+  ];
+  if(blockedText.some(t=>text.includes(t))) return false;
+
+  return true;
+}
+
+function historyStamp(song){
+  return song?.started_at||song?.start||song?.created_at||
+         song?.timestamp||song?.played_at||'';
+}
+
+function historyKey(song){
+  const id=song?.id!=null?String(song.id):'';
+  const stamp=historyStamp(song);
+  const s=songText(song);
+  if(id && stamp) return `${id}|${stamp}`;
+  if(id) return `id|${id}`;
+  return `${stamp}|${s?.title||''}|${s?.artist||''}`;
+}
+
+function getStoredHistory(slug){
+  try{
+    const raw=localStorage.getItem(`radiohub-history-${slug}`);
+    return normalizeList(JSON.parse(raw));
+  }catch(e){
+    return [];
+  }
+}
+
+function saveHistory(slug,list){
+  try{
+    localStorage.setItem(
+      `radiohub-history-${slug}`,
+      JSON.stringify(normalizeList(list).slice(0,500))
+    );
+  }catch(e){}
+}
+
+function rememberHistory(slug,list,currentSong){
+  const incoming=[...normalizeList(list)];
+  if(currentSong) incoming.unshift(currentSong);
+
+  const stored=getStoredHistory(slug);
+  const merged=[];
+  const seen=new Set();
+
+  for(const song of [...incoming,...stored]){
+    if(!isMusicHistoryItem(song)) continue;
+    const key=historyKey(song);
+    if(seen.has(key)) continue;
+    seen.add(key);
+    merged.push(song);
+    if(merged.length>=500) break;
+  }
+
+  saveHistory(slug,merged);
+  return merged;
+}
+
+function historyDateTime(song){
+  const raw=historyStamp(song);
+  if(raw){
+    const d=new Date(raw);
+    if(!Number.isNaN(d.getTime())) return d;
+  }
+  const combined=`${song?.date||''} ${song?.time||''}`.trim();
+  if(combined){
+    const d=new Date(combined);
+    if(!Number.isNaN(d.getTime())) return d;
+  }
+  return null;
+}
+
+function renderHistory(list,currentSong){
+  const currentKey=currentSong ? historyKey(currentSong) : '';
+  const currentStarted=currentSong ? historyStamp(currentSong) : '';
+
+  const history=rememberHistory(
+    state.active?.slug||fallback.slug,
+    list,
+    currentSong
+  );
+
+  const dated=history
+    .filter(isMusicHistoryItem)
+    .filter(song=>{
+      const key=historyKey(song);
+      const stamp=historyStamp(song);
+      return !(currentKey && key===currentKey) &&
+             !(currentStarted && stamp===currentStarted);
+    })
+    .map((song,index)=>({song,index,date:historyDateTime(song)}));
+
+  dated.sort((a,b)=>{
+    if(a.date && b.date) return b.date-a.date;
+    if(a.date && !b.date) return -1;
+    if(!a.date && b.date) return 1;
+    return a.index-b.index;
+  });
+
+  const rows=dated.map(({song,date})=>{
+    const s=songText(song)||{title:'Unbekannter Titel',artist:''};
+    const dateLabel=date
+      ? date.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})
+      : '—';
+    const timeLabel=date
+      ? date.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})
+      : fmtTime(historyStamp(song));
+
+    return `<tr>
+      <td class="history-date">
+        <strong>${esc(dateLabel)}</strong>
+        <span>${esc(timeLabel||'—')} Uhr</span>
+      </td>
+      <td class="history-title" title="${esc(s.title)}">${esc(s.title)}</td>
+      <td class="history-artist" title="${esc(s.artist||'—')}">${esc(s.artist||'—')}</td>
+    </tr>`;
+  }).join('');
+
+  $('historyList').className=rows?'history-table-wrap':'empty';
+  $('historyList').innerHTML=rows?`<table class="history-table" aria-label="Zuletzt gelaufene Musik">
+    <thead><tr>
+      <th>Datum und<br>Uhrzeit</th>
+      <th>Titel</th>
+      <th>Interpret</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`:'Noch keine zuletzt gelaufene Musik verfügbar.';
+}
+
+async function getJSON(url){
+  const r=await fetch(url,{cache:'no-store'});
+  if(!r.ok)throw Error(r.status);
+  return r.json();
+}
+
+async function loadStation(slug){
+  const out={slug};
+
+  const [station,current,last,listeners]=await Promise.allSettled([
+    getJSON(`${API}/station/${encodeURIComponent(slug)}`),
+    getJSON(`${API}/station/${encodeURIComponent(slug)}/current_song`),
+    getJSON(`${API}/station/${encodeURIComponent(slug)}/last_songs`),
+    getJSON(`${API}/station/${encodeURIComponent(slug)}/listeners`)
+  ]);
+
+  out._stationApiOk = station.status==='fulfilled' && !!station.value;
+  if(station.status==='fulfilled'&&station.value){
+    Object.assign(out,station.value);
+  }
+
+  if(current.status==='fulfilled'){
+    const cv=current.value;
+    out.current_song=cv?.current_song||cv?.song||cv;
+  }
+
+  if(last.status==='fulfilled'){
+    out.last_songs=normalizeList(last.value?.last_songs||last.value);
+  }
+
+  if(listeners.status==='fulfilled'){
+    const v=listeners.value;
+    const n=typeof v==='number'
+      ?v
+      :Number(v?.listeners??v?.count??v?.value);
+
+    if(Number.isFinite(n)&&n>=0){
+      out.listeners=Math.round(n);
+    }
+  }
+
+  if(!Number.isFinite(Number(out.listeners)) && station.status==='fulfilled'){
+    const n=Number(station.value?.listeners);
+    if(Number.isFinite(n)&&n>=0){
+      out.listeners=Math.round(n);
+    }
+  }
+
+  return out;
+}
+
+/* V53_LIVE_AUDIO */
+(function(){
+  const audio=$('audio'), play=$('playBtn');
+  if(!audio||!play)return;
+  let reconnectTimer=0, reconnectAttempts=0;
+
+  function setButton(){
+    play.textContent=audio.paused?'▶':'❚❚';
+    play.setAttribute('aria-label',audio.paused?'Stream starten':'Stream pausieren');
+  }
+  function scheduleReconnect(){
+    if(!state.autoMode || audio.paused || state.suppressAutoReconnect) return;
+    clearTimeout(reconnectTimer);
+    const delay=Math.min(30000,Math.max(1500,1500*Math.pow(1.6,reconnectAttempts++)));
+    $('updated').textContent='Stream kurz unterbrochen · neuer Verbindungsversuch …';
+    reconnectTimer=setTimeout(async()=>{
+      try{
+        await audio.play();
+        reconnectAttempts=0;
+        $('updated').textContent='Stream wieder verbunden · '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      }catch(e){scheduleReconnect();}
+    },delay);
+  }
+  audio.addEventListener('playing',()=>{reconnectAttempts=0;setButton();});
+  audio.addEventListener('pause',setButton);
+  audio.addEventListener('error',()=>{setButton();scheduleReconnect();});
+  audio.addEventListener('stalled',scheduleReconnect);
+  audio.addEventListener('waiting',()=>{if(!audio.paused && !state.suppressAutoReconnect)scheduleReconnect();});
+  window.RadioHubAudio={setButton,scheduleReconnect};
+})();
+
+function setStationAvailability(data, slug){
+  if(state.active?.slug !== slug) return;
+  const el=$('stationStatus');
+  if(!el) return;
+  el.classList.remove('status-offline','status-unknown');
+  if(data && data._stationApiOk && data.active === false){
+    el.textContent='offline';
+    el.classList.add('status-offline');
+    state.stationAvailability='offline';
+  }else if(data && data._stationApiOk){
+    el.textContent=state.liveOnAir?'live on air':'online';
+    state.stationAvailability='online';
+  }else{
+    el.textContent='unbekannt';
+    el.classList.add('status-unknown');
+    state.stationAvailability='unknown';
+  }
+  window.RadioHubState.stationAvailability=state.stationAvailability;
+}
+
+async function refreshActive(){
+  if(state.refreshing)return;
+  state.refreshing=true;
+  $('refreshBtn').disabled=true;
+  try{
+    const data=await loadStation(state.active.slug);
+    state.active={...state.active,...data};
+    window.RadioHubState.active=state.active;
+    setStationAvailability(data, state.active.slug);
+    renderActive(state.active);
+    renderHistory(normalizeList(state.active.last_songs),state.active.current_song);
+    $('updated').textContent='Live-Daten: '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  }catch(e){
+    setStationAvailability(null, state.active.slug);
+    $('updated').textContent='Live-Daten werden automatisch erneut abgefragt.';
+  }finally{
+    state.refreshing=false;
+    $('refreshBtn').disabled=false;
+  }
+}
+
+async function activateStation(station,options={}){
+  const slug=slugOf(station);
+  if(!slug)return;
+
+  const autoStart=options.autoStart!==false;
+
+  state.active={...station,slug};
+  window.RadioHubState.active=state.active;
+
+  const audio=$('audio');
+
+  audio.pause();
+  state.suppressAutoReconnect=!autoStart;
+
+  const stream=state.active.stream_url||`https://stream.laut.fm/${encodeURIComponent(slug)}`;
+  audio.dataset.streamUrl='';
+  audio.src=stream;
+  audio.dataset.streamUrl=stream;
+
+  renderActive(state.active);
+
+  if(autoStart){
+    setStreamStatus('connecting','Stream wird verbunden …');
+    try{
+      await audio.play();
+      $('playBtn').textContent='❚❚';
+      $('updated').textContent='Stream wird verbunden …';
+    }catch(e){
+      $('playBtn').textContent='▶';
+    }
+  }else{
+    $('playBtn').textContent='▶';
+    setStreamStatus('', 'Bereit zum Start');
+  }
+
+  loadStation(slug).then(data=>{
+    if(state.active?.slug!==slug)return;
+    state.active={...state.active,...data,slug};
+    window.RadioHubState.active=state.active;
+    setStationAvailability(data, slug);
+    renderActive(state.active);
+    renderHistory(normalizeList(state.active.last_songs),state.active.current_song);
+
+    if(autoStart && audio.paused){
+      audio.play().then(()=>$('playBtn').textContent='❚❚').catch(()=>{});
+    }
+
+    $('updated').textContent='Live-Daten: '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  }).catch(()=>{
+    if(state.active?.slug===slug)$('updated').textContent='Stream läuft · Live-Daten werden erneut abgefragt.';
+  });
+
+  refreshLiveOnAir();
+}
+
+async function enrichSearchStations(items,token){
+  const jobs=items.map(async s=>{
+    try{
+      const live=await getJSON(`${API}/station/${encodeURIComponent(s.slug)}`);
+      return {...s,...(live&&typeof live==='object'?live:{})};
+    }catch(e){return s;}
+  });
+  const out=await Promise.all(jobs);
+  if(token!==state.searchToken)return;
+  renderResults(out);
+  $('resultsContent').classList.remove('search-loading');
+}
+
+function renderResults(items){
+  const results=$('results'), content=$('resultsContent'), count=$('resultCount');
+  results.classList.add('show');
+  count.textContent=items.length ? `${items.length} Treffer` : '';
+  if(!items.length){
+    content.className='search-empty';
+    content.textContent='Keine deiner Sender passt zu dieser Suche.';
+    return;
+  }
+  content.className='search-table-wrap';
+  content.innerHTML=`<table class="search-table">
+    <thead><tr><th>Logo</th><th>Sender</th><th>Claim / Ort</th><th></th></tr></thead>
+    <tbody>${items.map(s=>{
+      const candidates=stationImageCandidates(s);
+      const logoRaw=candidates[0]||placeholder;
+      const logo=esc(logoRaw===placeholder?placeholder:logoUrlForBrowser(logoRaw));
+      const fallback=esc(candidates.slice(1).map(u=>logoUrlForBrowser(u)).join('|'));
+      const payload=encodeURIComponent(JSON.stringify({slug:s.slug,...s}));
+      return `<tr>
+        <td><img class="search-logo" src="${logo}" data-logo-candidates="${fallback}" referrerpolicy="no-referrer" loading="lazy" decoding="async" alt="Senderlogo"></td>
+        <td><div class="search-name">${esc(s.name||s.slug)}</div><small class="search-meta">${esc(s.slug||'')}</small></td>
+        <td><div class="search-claim">${esc(s.claim||s.city||'laut.fm')}</div></td>
+        <td><button class="search-play" type="button" data-station="${payload}">▶ Hören</button></td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table>`;
+
+  content.querySelectorAll('.search-logo').forEach(img=>{
+    img.referrerPolicy='no-referrer';
+    img.addEventListener('error',()=>{
+      const list=(img.dataset.logoCandidates||'').split('|').filter(Boolean);
+      const next=list.shift();
+      if(next){img.dataset.logoCandidates=list.join('|');img.src=next;}
+      else{img.onerror=null;img.src=placeholder;}
+    });
+  });
+  content.querySelectorAll('.search-play').forEach(b=>{
+    b.addEventListener('click',async()=>{
+      try{
+        const station=JSON.parse(decodeURIComponent(b.dataset.station));
+        $('results').classList.remove('show');
+        $('searchInput').value='';
+        await activateStation(station,{autoStart:false});
+      }catch(e){}
+    });
+  });
+}
+
+function searchNormalize(v){
+  return String(v??'').toLocaleLowerCase('de-DE')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/ß/g,'ss')
+    .replace(/[^a-z0-9]+/gi,'');
+}
+function stationMatches(s,q){
+  const raw=[
+    s.slug,s.name,s.city,s.country,s.claim,s.description,
+    ...(Array.isArray(s.genres)?s.genres.map(g=>typeof g==='object'?g.name:g):[])
+  ].filter(Boolean);
+
+  const needle=searchNormalize(q);
+  if(!needle)return true;
+
+  const fields=raw.map(v=>searchNormalize(v)).filter(Boolean);
+  if(fields.some(v=>v.includes(needle)))return true;
+
+  const words=String(q).trim().split(/\s+/).map(searchNormalize).filter(Boolean);
+  return words.length>0 && words.every(word=>fields.some(v=>v.includes(word)));
+}
+function searchScore(s,q){
+  const needle=searchNormalize(q);
+  const slug=searchNormalize(s.slug);
+  const name=searchNormalize(s.name);
+  if(slug===needle||name===needle)return 0;
+  if(slug.startsWith(needle)||name.startsWith(needle))return 1;
+  if(slug.includes(needle)||name.includes(needle))return 2;
+  if(searchNormalize(s.claim).includes(needle))return 3;
+  if(searchNormalize(s.city).includes(needle))return 4;
+  return 5;
+}
+async function searchStations(q){
+  q=q.trim();
+  const token=++state.searchToken;
+  if(!q){
+    $('results').classList.remove('show');
+    $('resultsContent').className='search-empty';
+    $('resultsContent').textContent='Tippe einen Sendernamen ein.';
+    $('resultCount').textContent='';
+    return;
+  }
+  $('results').classList.add('show');
+  $('resultsContent').className='search-empty';
+  $('resultsContent').textContent='Sender werden gesucht …';
+  $('resultCount').textContent='';
+
+  const items=MY_STATIONS
+    .filter(s=>stationMatches(s,q))
+    .map(s=>({...s,slug:slugOf(s)}))
+    .sort((a,b)=>searchScore(a,q)-searchScore(b,q) || String(a.name||a.slug).localeCompare(String(b.name||b.slug),'de'));
+
+  if(token!==state.searchToken)return;
+  if(!items.length){renderResults([]);return;}
+
+  renderResults(items.slice(0,100));
+  $('resultCount').textContent=`${items.length} Treffer`;
+  $('resultsContent').classList.add('search-loading');
+  await enrichSearchStations(items.slice(0,100),token);
+}
+
+$('searchForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  searchStations($('searchInput').value);
+});
+$('searchInput').addEventListener('input',()=>searchStations($('searchInput').value));
+$('searchInput').addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    $('results').classList.remove('show');
+    $('searchInput').blur();
+  }
+});
+document.addEventListener('click',e=>{
+  const area=document.querySelector('.search-area');
+  if(area && !area.contains(e.target))$('results').classList.remove('show');
+});
+
+$('refreshBtn').addEventListener('click',refreshActive);
+
+$('playBtn').addEventListener('click',async()=>{
+  const a=$('audio');
+  state.suppressAutoReconnect=false;
+  if(a.paused){
+    const stream=state.active?.stream_url||`https://stream.laut.fm/${encodeURIComponent(slugOf(state.active)||fallback.slug)}`;
+    a.pause();
+    a.src=stream;
+    a.dataset.streamUrl=stream;
+    setStreamStatus('connecting','Stream wird verbunden …');
+    try{
+      await a.play();
+      $('playBtn').textContent='❚❚';
+    }catch(e){
+      $('playBtn').textContent='▶';
+      setStreamStatus('error','Stream konnte nicht gestartet werden');
+    }
+  }else{
+    a.pause();
+    state.suppressAutoReconnect=true;
+    setStreamStatus('', 'Stream pausiert');
+  }
+});
+
+function setStreamStatus(kind,text){
+  const box=$('streamStatus'), label=$('streamStatusText');
+  if(!box||!label)return;
+  box.classList.remove('connecting','playing','error');
+  if(kind)box.classList.add(kind);
+  label.textContent=text;
+}
+$('audio').addEventListener('loadstart',()=>setStreamStatus('connecting','Stream wird verbunden …'));
+$('audio').addEventListener('waiting',()=>{if(!$('audio').paused)setStreamStatus('connecting','Stream puffert kurz …')});
+$('audio').addEventListener('playing',()=>{
+  $('playBtn').textContent='❚❚';
+  setStreamStatus('playing','Stream läuft');
+});
+$('audio').addEventListener('pause',()=>{
+  $('playBtn').textContent='▶';
+  if(!$('audio').error)setStreamStatus('', 'Stream pausiert');
+});
+$('audio').addEventListener('error',()=>{
+  $('playBtn').textContent='▶';
+  setStreamStatus('error','Stream momentan nicht erreichbar · neuer Versuch folgt');
+  if(window.RadioHubState)window.RadioHubState.streamErrorAt=Date.now();
+});
+
+window.RadioHubState.active=state.active;
+renderActive(fallback);
+
+$('updated').textContent='Live-Daten werden geladen …';
+
+let liveStatusToken=0;
+function liveSlugOf(item){
+  return String(item?.slug || item?.name || item?.station?.slug || item?.station?.name || '').trim().toLowerCase();
+}
+function liveInfoFor(item){
+  const obj=item?.station || item || {};
+  const names=[
+    obj?.moderator?.name,obj?.dj?.name,obj?.current_dj?.name,
+    obj?.presenter?.name,obj?.host?.name,obj?.moderator,obj?.dj,
+    obj?.current_dj,obj?.presenter,obj?.host
+  ].filter(v=>typeof v==='string'&&v.trim());
+  const moderator=names[0]||'';
+  const shows=[
+    obj?.current_playlist?.name,obj?.current_program?.name,obj?.program?.name,
+    obj?.show?.name,item?.current_playlist?.name,item?.current_program?.name,
+    item?.program?.name,item?.show?.name
+  ].filter(v=>typeof v==='string'&&v.trim());
+  const show=shows.find(v=>!/^(auto.?dj|automation|rotation|playlist)$/i.test(v.trim()))||'';
+  return {moderator,show};
+}
+function setOnAirState(isLive,info){
+  const hero=$('onAirStatus'),now=$('nowLiveStatus'),label=document.querySelector('.player-label');
+  const sub=$('playerSubtitle'),status=$('stationStatus');
+  if(hero){hero.textContent=isLive?'🔴 LIVE ON AIR':'● LIVE';hero.classList.toggle('on-air',!!isLive);}
+  if(now){now.textContent=isLive?'🔴 LIVE ON AIR':'● LIVE';now.classList.toggle('on-air',!!isLive);}
+  if(label){label.textContent=isLive?'Live-Sendung':'Radio starten';label.classList.toggle('on-air-label',!!isLive);}
+  if(sub){
+    if(isLive){
+      const parts=[];
+      if(info?.show)parts.push('🎙️ '+info.show);
+      if(info?.moderator)parts.push('👤 '+info.moderator);
+      parts.push('gerade live on air');
+      sub.textContent=parts.join(' · ');
+    }else{
+      sub.textContent=(typeof audio!=='undefined'&&audio&&!audio.paused)?'Live-Stream läuft':'Klicken, um den Sender zu starten';
+    }
+  }
+  if(status && state.stationAvailability!=='offline' && state.stationAvailability!=='unknown')status.textContent=isLive?'live on air':'online';
+}
+async function refreshLiveOnAir(){
+  const token=++liveStatusToken;
+  const slug=String(state?.active?.slug||'').toLowerCase();
+  if(!slug)return;
+  try{
+    const data=await getJSON(`${API}/stations/live`);
+    if(token!==liveStatusToken)return;
+    const list=Array.isArray(data)?data:(data?.stations||data?.items||data?.results||[]);
+    const found=list.find(x=>liveSlugOf(x)===slug || liveSlugOf(x?.station)===slug);
+    state.liveOnAir=!!found;
+    state.liveInfo=found?liveInfoFor(found):{moderator:'',show:''};
+    window.RadioHubState.liveOnAir=state.liveOnAir;
+    window.RadioHubState.liveInfo=state.liveInfo;
+    setOnAirState(state.liveOnAir,state.liveInfo);
+  }catch(e){}
+}
+
+refreshActive();
+setInterval(refreshActive,15000);
+
+/* V51_LOCAL_FEATURES */
+(function(){
+  const audio=document.getElementById('audio'), vol=document.getElementById('volumeRange'), mute=document.getElementById('muteBtn');
+  const fav=document.getElementById('favoriteBtn'), sleep=document.getElementById('sleepBtn'), auto=document.getElementById('autoModeBtn');
+  const status=document.getElementById('extrasStatus'), list=document.getElementById('favoritesList');
+  const compact=document.getElementById('compactModeBtn');
+  const key='radiohub_v51_settings', defaults={favorites:[],volume:0.85,muted:false,sleepUntil:0,autoMode:false,compactMode:false};
+  let cfg={...defaults};
+  try{const saved=JSON.parse(localStorage.getItem(key)||'{}');if(saved&&typeof saved==='object')cfg={...defaults,...saved};}catch(e){}
+  cfg.favorites=Array.isArray(cfg.favorites)?[...new Set(cfg.favorites.map(String))]:[];
+  cfg.volume=Number.isFinite(Number(cfg.volume))?Math.min(1,Math.max(0,Number(cfg.volume))):defaults.volume;
+  cfg.muted=Boolean(cfg.muted); cfg.autoMode=Boolean(cfg.autoMode); cfg.compactMode=Boolean(cfg.compactMode);
+  const save=()=>{try{localStorage.setItem(key,JSON.stringify(cfg));}catch(e){}};
+  const activeSlug=()=>window.RadioHubState?.active?.slug||'';
+  const stationBySlug=slug=>(window.RadioHubState?.stations||[]).find(s=>s.slug===slug)||(window.RadioHubState?.active?.slug===slug?window.RadioHubState.active:null);
+  function updateFavButton(){if(!fav)return;const on=cfg.favorites.includes(activeSlug());fav.textContent=on?'★ Favorit':'☆ Favorit';fav.setAttribute('aria-pressed',String(on));}
+  function renderFavorites(){
+    if(!list)return;
+    if(!cfg.favorites.length){list.className='favorites-empty';list.textContent='Noch keine Favoriten gespeichert.';return;}
+    list.className='favorites-list';
+    const ordered=[activeSlug(),...cfg.favorites.filter(slug=>slug!==activeSlug())].filter(Boolean);
+    list.innerHTML=ordered.map(slug=>{const s=stationBySlug(slug)||{slug,name:slug};return `<button class="favorite-chip" type="button" data-favorite-slug="${esc(slug)}">★ <span>${esc(s.name||slug)}</span><small>Hören</small></button>`;}).join('');
+    list.querySelectorAll('[data-favorite-slug]').forEach(btn=>btn.addEventListener('click',async()=>{const slug=btn.dataset.favoriteSlug;const s=stationBySlug(slug)||{slug,name:slug,stream_url:`https://stream.laut.fm/${encodeURIComponent(slug)}`,page_url:`https://laut.fm/${encodeURIComponent(slug)}`};await activateStation(s,{autoStart:false});updateFavButton();renderFavorites();}));
+  }
+  function sync(){
+    if(vol){vol.value=String(cfg.volume);if(audio)audio.volume=cfg.volume;} if(audio)audio.muted=cfg.muted;
+    if(mute){mute.textContent=cfg.muted?'🔇':'🔊';mute.title=cfg.muted?'Ton einschalten':'Stumm schalten';} if(sleep)sleep.textContent=cfg.sleepUntil>0?'⏱ Sleep-Timer an':'⏱ Sleep-Timer'; if(auto){auto.textContent=cfg.autoMode?'🚗 Auto-Modus an':'🚗 Auto-Modus';auto.setAttribute('aria-pressed',String(cfg.autoMode));}
+    document.body.classList.toggle('auto-mode',cfg.autoMode);
+    document.body.classList.toggle('compact-mode',cfg.compactMode);
+    if(compact){
+      compact.textContent=cfg.compactMode?'▣ Normalmodus':'▣ Kompaktmodus';
+      compact.setAttribute('aria-pressed',String(cfg.compactMode));
+    }
+    updateFavButton();renderFavorites();
+  }
+  if(fav)fav.addEventListener('click',()=>{const slug=activeSlug();if(!slug)return;if(cfg.favorites.includes(slug)){cfg.favorites=cfg.favorites.filter(x=>x!==slug);if(status)status.textContent='Sender aus deinen Favoriten entfernt.';}else{cfg.favorites=[...cfg.favorites,slug];if(status)status.textContent='Sender zu deinen Favoriten hinzugefügt.';}save();sync();});
+  if(vol)vol.addEventListener('input',()=>{cfg.volume=Number(vol.value);cfg.muted=false;if(audio){audio.volume=cfg.volume;audio.muted=false;}save();sync();});
+  if(mute)mute.addEventListener('click',()=>{cfg.muted=!cfg.muted;if(audio)audio.muted=cfg.muted;save();sync();});
+  if(sleep)sleep.addEventListener('click',()=>{const options=[0,15,30,45,60],remaining=cfg.sleepUntil>0?Math.max(0,Math.ceil((cfg.sleepUntil-Date.now())/60000)):0;const idx=options.findIndex(v=>v>remaining);const next=options[idx<0?0:idx];cfg.sleepUntil=next?Date.now()+next*60000:0;save();if(status)status.textContent=next?`Sleep-Timer: ${next} Minuten.`:'Sleep-Timer ausgeschaltet.';});
+  if(auto)auto.addEventListener('click',()=>{cfg.autoMode=!cfg.autoMode;save();sync();if(status)status.textContent=cfg.autoMode?'Auto-Modus aktiviert – Stream wird bei Unterbrechungen neu verbunden.':'Auto-Modus ausgeschaltet.';if(cfg.autoMode&&audio?.paused&&window.RadioHubState?.active)reconnect();});
+  if(compact)compact.addEventListener('click',()=>{
+    cfg.compactMode=!cfg.compactMode;
+    save(); sync();
+    if(status)status.textContent=cfg.compactMode?'Kompaktmodus aktiviert.':'Normalmodus aktiviert.';
+  });
+  setInterval(()=>{if(cfg.sleepUntil&&Date.now()>=cfg.sleepUntil){cfg.sleepUntil=0;save();if(audio)audio.pause();if(status)status.textContent='Sleep-Timer: Stream gestoppt.';}updateFavButton();},1000);
+  window.RadioHubState.stations=MY_STATIONS; sync();
+
+  let reconnectTimer=0;
+  const reconnect=()=>{
+    if(!cfg.autoMode||!audio||!audio.paused||state.suppressAutoReconnect)return;
+    clearTimeout(reconnectTimer);
+    reconnectTimer=setTimeout(async()=>{
+      try{
+        const stream=window.RadioHubState?.active?.stream_url||`https://stream.laut.fm/${encodeURIComponent(window.RadioHubState?.active?.slug||'niklas-fm')}`;
+        audio.pause();
+        audio.src=stream; audio.dataset.streamUrl=stream;
+        await audio.play();
+      }catch(e){ reconnect(); }
+    },2500);
+  };
+  audio?.addEventListener('error',reconnect);
+  audio?.addEventListener('stalled',reconnect);
+  audio?.addEventListener('waiting',()=>{ if(cfg.autoMode && !state.suppressAutoReconnect) reconnect(); });
+})();
+</script>
+
+<script>
+/* V55_FINAL_GUARD */
+(function(){
+  'use strict';
+  window.addEventListener('error', function(ev){
+    var box=document.getElementById('statusText') || document.getElementById('streamStatus');
+    if(box && ev && ev.message && /undefined|null|not a function/i.test(ev.message)){
+      box.textContent='Bereit – ein einzelner Fehler hat den RadioHub nicht gestoppt.';
+    }
+  });
+  window.addEventListener('unhandledrejection', function(){
+    var box=document.getElementById('statusText') || document.getElementById('streamStatus');
+    if(box) box.setAttribute('data-api-warning','1');
+  });
+})();
+</script>
+</body>
+</html>
